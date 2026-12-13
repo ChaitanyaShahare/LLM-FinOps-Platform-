@@ -1,0 +1,60 @@
+# Repository-level tooling configuration (tests, lint, types). The installable
+# packages live in services/control-plane, services/gateway and sdks/python.
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = [
+    "services/control-plane/tests",
+    "services/gateway/tests",
+    "sdks/python/tests",
+    "uat",
+]
+pythonpath = [
+    "services/control-plane/src",
+    "services/gateway",
+    "sdks/python",
+]
+addopts = "-ra --strict-markers"
+markers = [
+    "uat(case_id): user acceptance test case id from uat/UAT_Test_Cases.md",
+]
+filterwarnings = [
+    "ignore:Using `httpx` with `starlette.testclient` is deprecated",
+]
+
+[tool.coverage.run]
+source = ["services/control-plane/src/app", "services/gateway/edge_plugin", "sdks/python/llm_finops_sdk"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["apps/web"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "PL"]
+ignore = [
+    "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR0917", "PLR2004",  # complexity: tracked, not gated
+    "S101",  # assert is the test idiom
+    "S104",  # 0.0.0.0 binding is intended inside containers
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S105", "S106", "PLC0415"]
+"uat/**" = ["S105", "S106", "PLC0415"]
+# FastAPI declares dependencies as argument defaults (Depends, Header, Query).
+"services/control-plane/src/app/api/*.py" = ["B008"]
+"conftest.py" = ["PLC0415"]
+
+[tool.mypy]
+python_version = "3.12"
+mypy_path = ["services/control-plane/src", "services/gateway", "sdks/python"]
+explicit_package_bases = true
+ignore_missing_imports = true
+warn_unused_ignores = true
+check_untyped_defs = true
+files = ["services/control-plane/src/app", "services/gateway/edge_plugin", "sdks/python/llm_finops_sdk"]

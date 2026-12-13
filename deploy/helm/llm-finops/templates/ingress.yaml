@@ -1,0 +1,43 @@
+{{- if .Values.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "llmfo.fullname" . }}
+  labels:
+    {{- include "llmfo.labels" . | nindent 4 }}
+  {{- with .Values.ingress.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with .Values.ingress.className }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  {{- with .Values.ingress.tls }}
+  tls:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  rules:
+    {{- if and .Values.web.enabled .Values.ingress.web.host }}
+    - host: {{ .Values.ingress.web.host }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "llmfo.fullname" . }}-web
+                port: {number: {{ .Values.web.service.port }}}
+    {{- end }}
+    {{- if and .Values.edgeGuard.enabled .Values.ingress.edgeGuard.host }}
+    - host: {{ .Values.ingress.edgeGuard.host }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "llmfo.fullname" . }}-edge-guard
+                port: {number: {{ .Values.edgeGuard.service.port }}}
+    {{- end }}
+{{- end }}

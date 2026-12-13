@@ -1,0 +1,425 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2800" height="1855" viewBox="0 0 2800 1855">
+<rect width="2800" height="1855" fill="#FFFFFF"/>
+<text x="70" y="58" font-family="Arial" font-size="30" font-weight="bold" fill="#1F3864">Core data model: metering, rating, attribution and reconciliation</text>
+<text x="70" y="92" font-family="Arial" font-size="17" fill="#595959">Every table carries tenant_id (omitted for readability). Foreign keys not drawn as lines are listed as FK attributes.</text>
+<polyline points="490,255 630,255" fill="none" stroke="#44546A" stroke-width="2"/>
+<line x1="500.0" y1="245.0" x2="500.0" y2="265.0" stroke="#44546A" stroke-width="2"/>
+<line x1="508.0" y1="245.0" x2="508.0" y2="265.0" stroke="#44546A" stroke-width="2"/>
+<line x1="610.0" y1="255.0" x2="630.0" y2="244.0" stroke="#44546A" stroke-width="2"/>
+<line x1="610.0" y1="255.0" x2="630.0" y2="255.0" stroke="#44546A" stroke-width="2"/>
+<line x1="610.0" y1="255.0" x2="630.0" y2="266.0" stroke="#44546A" stroke-width="2"/>
+<line x1="602.0" y1="265.0" x2="602.0" y2="245.0" stroke="#44546A" stroke-width="2"/>
+<rect x="535.0" y="243.0" width="50.0" height="22" rx="4" fill="#FFFFFF" stroke="#D0D7E5"/>
+<text x="560.0" y="259.0" font-family="Arial" font-size="16" font-style="italic" fill="#595959" text-anchor="middle">owns</text>
+<polyline points="1050,255 1190,255" fill="none" stroke="#44546A" stroke-width="2"/>
+<line x1="1060.0" y1="245.0" x2="1060.0" y2="265.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1068.0" y1="245.0" x2="1068.0" y2="265.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1170.0" y1="255.0" x2="1190.0" y2="244.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1170.0" y1="255.0" x2="1190.0" y2="255.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1170.0" y1="255.0" x2="1190.0" y2="266.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1162.0" y1="265.0" x2="1162.0" y2="245.0" stroke="#44546A" stroke-width="2"/>
+<rect x="1090.5" y="243.0" width="59.0" height="22" rx="4" fill="#FFFFFF" stroke="#D0D7E5"/>
+<text x="1120.0" y="259.0" font-family="Arial" font-size="16" font-style="italic" fill="#595959" text-anchor="middle">holds</text>
+<polyline points="960.0,215 960.0,183 1900.0,183 1900.0,215" fill="none" stroke="#44546A" stroke-width="2"/>
+<line x1="950.0" y1="205.0" x2="970.0" y2="205.0" stroke="#44546A" stroke-width="2"/>
+<line x1="950.0" y1="197.0" x2="970.0" y2="197.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1900.0" y1="195.0" x2="1911.0" y2="215.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1900.0" y1="195.0" x2="1900.0" y2="215.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1900.0" y1="195.0" x2="1889.0" y2="215.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1890.0" y1="187.0" x2="1910.0" y2="187.0" stroke="#44546A" stroke-width="2"/>
+<rect x="1391.5" y="171.0" width="77.0" height="22" rx="4" fill="#FFFFFF" stroke="#D0D7E5"/>
+<text x="1430.0" y="187.0" font-family="Arial" font-size="16" font-style="italic" fill="#595959" text-anchor="middle">defines</text>
+<polyline points="400.0,215 400.0,155 2520.0,155 2520.0,215" fill="none" stroke="#44546A" stroke-width="2"/>
+<line x1="390.0" y1="205.0" x2="410.0" y2="205.0" stroke="#44546A" stroke-width="2"/>
+<line x1="390.0" y1="197.0" x2="410.0" y2="197.0" stroke="#44546A" stroke-width="2"/>
+<line x1="2520.0" y1="195.0" x2="2531.0" y2="215.0" stroke="#44546A" stroke-width="2"/>
+<line x1="2520.0" y1="195.0" x2="2520.0" y2="215.0" stroke="#44546A" stroke-width="2"/>
+<line x1="2520.0" y1="195.0" x2="2509.0" y2="215.0" stroke="#44546A" stroke-width="2"/>
+<line x1="2510.0" y1="187.0" x2="2530.0" y2="187.0" stroke="#44546A" stroke-width="2"/>
+<rect x="1363.0" y="143.0" width="194.0" height="22" rx="4" fill="#FFFFFF" stroke="#D0D7E5"/>
+<text x="1460.0" y="159.0" font-family="Arial" font-size="16" font-style="italic" fill="#595959" text-anchor="middle">funds (budget scope)</text>
+<polyline points="280.0,645 280.0,451" fill="none" stroke="#44546A" stroke-width="2"/>
+<line x1="270.0" y1="635.0" x2="290.0" y2="635.0" stroke="#44546A" stroke-width="2"/>
+<line x1="270.0" y1="627.0" x2="290.0" y2="627.0" stroke="#44546A" stroke-width="2"/>
+<line x1="280.0" y1="471.0" x2="269.0" y2="451.0" stroke="#44546A" stroke-width="2"/>
+<line x1="280.0" y1="471.0" x2="280.0" y2="451.0" stroke="#44546A" stroke-width="2"/>
+<line x1="280.0" y1="471.0" x2="291.0" y2="451.0" stroke="#44546A" stroke-width="2"/>
+<line x1="290.0" y1="479.0" x2="270.0" y2="479.0" stroke="#44546A" stroke-width="2"/>
+<rect x="237.0" y="536.0" width="86.0" height="22" rx="4" fill="#FFFFFF" stroke="#D0D7E5"/>
+<text x="280.0" y="552.0" font-family="Arial" font-size="16" font-style="italic" fill="#595959" text-anchor="middle">contains</text>
+<polyline points="490,685 630,685" fill="none" stroke="#44546A" stroke-width="2"/>
+<line x1="500.0" y1="675.0" x2="500.0" y2="695.0" stroke="#44546A" stroke-width="2"/>
+<line x1="508.0" y1="675.0" x2="508.0" y2="695.0" stroke="#44546A" stroke-width="2"/>
+<line x1="610.0" y1="685.0" x2="630.0" y2="674.0" stroke="#44546A" stroke-width="2"/>
+<line x1="610.0" y1="685.0" x2="630.0" y2="685.0" stroke="#44546A" stroke-width="2"/>
+<line x1="610.0" y1="685.0" x2="630.0" y2="696.0" stroke="#44546A" stroke-width="2"/>
+<line x1="602.0" y1="695.0" x2="602.0" y2="675.0" stroke="#44546A" stroke-width="2"/>
+<rect x="535.0" y="673.0" width="50.0" height="22" rx="4" fill="#FFFFFF" stroke="#D0D7E5"/>
+<text x="560.0" y="689.0" font-family="Arial" font-size="16" font-style="italic" fill="#595959" text-anchor="middle">owns</text>
+<polyline points="1050,685 1190,685" fill="none" stroke="#44546A" stroke-width="2"/>
+<line x1="1060.0" y1="675.0" x2="1060.0" y2="695.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1068.0" y1="675.0" x2="1068.0" y2="695.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1170.0" y1="685.0" x2="1190.0" y2="674.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1170.0" y1="685.0" x2="1190.0" y2="685.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1170.0" y1="685.0" x2="1190.0" y2="696.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1162.0" y1="695.0" x2="1162.0" y2="675.0" stroke="#44546A" stroke-width="2"/>
+<rect x="1086.0" y="673.0" width="68.0" height="22" rx="4" fill="#FFFFFF" stroke="#D0D7E5"/>
+<text x="1120.0" y="689.0" font-family="Arial" font-size="16" font-style="italic" fill="#595959" text-anchor="middle">serves</text>
+<polyline points="1340.0,451 1340.0,645" fill="none" stroke="#44546A" stroke-width="2"/>
+<line x1="1350.0" y1="461.0" x2="1330.0" y2="461.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1350.0" y1="469.0" x2="1330.0" y2="469.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1340.0" y1="625.0" x2="1351.0" y2="645.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1340.0" y1="625.0" x2="1340.0" y2="645.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1340.0" y1="625.0" x2="1329.0" y2="645.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1330.0" y1="617.0" x2="1350.0" y2="617.0" stroke="#44546A" stroke-width="2"/>
+<rect x="1274.5" y="536.0" width="131.0" height="22" rx="4" fill="#FFFFFF" stroke="#D0D7E5"/>
+<text x="1340.0" y="552.0" font-family="Arial" font-size="16" font-style="italic" fill="#595959" text-anchor="middle">authenticates</text>
+<polyline points="1960.0,422 1960.0,595.0 1490.0,595.0 1490.0,645" fill="none" stroke="#44546A" stroke-width="2"/>
+<line x1="1970.0" y1="432.0" x2="1950.0" y2="432.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1970.0" y1="440.0" x2="1950.0" y2="440.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1490.0" y1="625.0" x2="1501.0" y2="645.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1490.0" y1="625.0" x2="1490.0" y2="645.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1490.0" y1="625.0" x2="1479.0" y2="645.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1480.0" y1="617.0" x2="1500.0" y2="617.0" stroke="#44546A" stroke-width="2"/>
+<rect x="1673.0" y="583.0" width="104.0" height="22" rx="4" fill="#FFFFFF" stroke="#D0D7E5"/>
+<text x="1725.0" y="599.0" font-family="Arial" font-size="16" font-style="italic" fill="#595959" text-anchor="middle">classifies</text>
+<polyline points="1750,685 1610,685" fill="none" stroke="#44546A" stroke-width="2"/>
+<line x1="1740.0" y1="695.0" x2="1740.0" y2="675.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1732.0" y1="695.0" x2="1732.0" y2="675.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1630.0" y1="685.0" x2="1610.0" y2="696.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1630.0" y1="685.0" x2="1610.0" y2="685.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1630.0" y1="685.0" x2="1610.0" y2="674.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1638.0" y1="675.0" x2="1638.0" y2="695.0" stroke="#44546A" stroke-width="2"/>
+<rect x="1628.0" y="673.0" width="104.0" height="22" rx="4" fill="#FFFFFF" stroke="#D0D7E5"/>
+<text x="1680.0" y="689.0" font-family="Arial" font-size="16" font-style="italic" fill="#595959" text-anchor="middle">metered as</text>
+<polyline points="1960.0,852 1960.0,1075" fill="none" stroke="#44546A" stroke-width="2"/>
+<line x1="1970.0" y1="862.0" x2="1950.0" y2="862.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1970.0" y1="870.0" x2="1950.0" y2="870.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1960.0" y1="1055.0" x2="1971.0" y2="1075.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1960.0" y1="1055.0" x2="1960.0" y2="1075.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1960.0" y1="1055.0" x2="1949.0" y2="1075.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1950.0" y1="1047.0" x2="1970.0" y2="1047.0" stroke="#44546A" stroke-width="2"/>
+<rect x="1912.5" y="951.5" width="95.0" height="22" rx="4" fill="#FFFFFF" stroke="#D0D7E5"/>
+<text x="1960.0" y="967.5" font-family="Arial" font-size="16" font-style="italic" fill="#595959" text-anchor="middle">priced by</text>
+<polyline points="2430.0,852 2430.0,1027.0 2070.0,1027.0 2070.0,1075" fill="none" stroke="#44546A" stroke-width="2"/>
+<line x1="2440.0" y1="862.0" x2="2420.0" y2="862.0" stroke="#44546A" stroke-width="2"/>
+<line x1="2440.0" y1="870.0" x2="2420.0" y2="870.0" stroke="#44546A" stroke-width="2"/>
+<line x1="2070.0" y1="1055.0" x2="2081.0" y2="1075.0" stroke="#44546A" stroke-width="2"/>
+<line x1="2070.0" y1="1055.0" x2="2070.0" y2="1075.0" stroke="#44546A" stroke-width="2"/>
+<line x1="2070.0" y1="1055.0" x2="2059.0" y2="1075.0" stroke="#44546A" stroke-width="2"/>
+<line x1="2060.0" y1="1047.0" x2="2080.0" y2="1047.0" stroke="#44546A" stroke-width="2"/>
+<rect x="2207.0" y="1015.0" width="86.0" height="22" rx="4" fill="#FFFFFF" stroke="#D0D7E5"/>
+<text x="2250.0" y="1031.0" font-family="Arial" font-size="16" font-style="italic" fill="#595959" text-anchor="middle">contains</text>
+<polyline points="2610.0,1075 2610.0,852" fill="none" stroke="#44546A" stroke-width="2"/>
+<line x1="2600.0" y1="1065.0" x2="2620.0" y2="1065.0" stroke="#44546A" stroke-width="2"/>
+<line x1="2600.0" y1="1057.0" x2="2620.0" y2="1057.0" stroke="#44546A" stroke-width="2"/>
+<line x1="2610.0" y1="872.0" x2="2599.0" y2="852.0" stroke="#44546A" stroke-width="2"/>
+<line x1="2610.0" y1="872.0" x2="2610.0" y2="852.0" stroke="#44546A" stroke-width="2"/>
+<line x1="2610.0" y1="872.0" x2="2621.0" y2="852.0" stroke="#44546A" stroke-width="2"/>
+<line x1="2620.0" y1="880.0" x2="2600.0" y2="880.0" stroke="#44546A" stroke-width="2"/>
+<rect x="2571.5" y="951.5" width="77.0" height="22" rx="4" fill="#FFFFFF" stroke="#D0D7E5"/>
+<text x="2610.0" y="967.5" font-family="Arial" font-size="16" font-style="italic" fill="#595959" text-anchor="middle">governs</text>
+<polyline points="1370.0,910 1370.0,1075" fill="none" stroke="#44546A" stroke-width="2"/>
+<line x1="1380.0" y1="920.0" x2="1360.0" y2="920.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1380.0" y1="928.0" x2="1360.0" y2="928.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1370.0" y1="1055.0" x2="1381.0" y2="1075.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1370.0" y1="1055.0" x2="1370.0" y2="1075.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1370.0" y1="1055.0" x2="1359.0" y2="1075.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1360.0" y1="1047.0" x2="1380.0" y2="1047.0" stroke="#44546A" stroke-width="2"/>
+<rect x="1327.0" y="980.5" width="86.0" height="22" rx="4" fill="#FFFFFF" stroke="#D0D7E5"/>
+<text x="1370.0" y="996.5" font-family="Arial" font-size="16" font-style="italic" fill="#595959" text-anchor="middle">rated as</text>
+<polyline points="1750,1115 1610,1115" fill="none" stroke="#44546A" stroke-width="2"/>
+<line x1="1740.0" y1="1125.0" x2="1740.0" y2="1105.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1732.0" y1="1125.0" x2="1732.0" y2="1105.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1630.0" y1="1115.0" x2="1610.0" y2="1126.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1630.0" y1="1115.0" x2="1610.0" y2="1115.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1630.0" y1="1115.0" x2="1610.0" y2="1104.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1638.0" y1="1105.0" x2="1638.0" y2="1125.0" stroke="#44546A" stroke-width="2"/>
+<rect x="1628.0" y="1103.0" width="104.0" height="22" rx="4" fill="#FFFFFF" stroke="#D0D7E5"/>
+<text x="1680.0" y="1119.0" font-family="Arial" font-size="16" font-style="italic" fill="#595959" text-anchor="middle">applied in</text>
+<polyline points="940.0,1075 940.0,1005.0 1270.0,1005.0 1270.0,910" fill="none" stroke="#44546A" stroke-width="2"/>
+<line x1="930.0" y1="1065.0" x2="950.0" y2="1065.0" stroke="#44546A" stroke-width="2"/>
+<line x1="930.0" y1="1057.0" x2="950.0" y2="1057.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1270.0" y1="930.0" x2="1259.0" y2="910.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1270.0" y1="930.0" x2="1270.0" y2="910.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1270.0" y1="930.0" x2="1281.0" y2="910.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1280.0" y1="938.0" x2="1260.0" y2="938.0" stroke="#44546A" stroke-width="2"/>
+<rect x="906.0" y="1028.0" width="68.0" height="22" rx="4" fill="#FFFFFF" stroke="#D0D7E5"/>
+<text x="940.0" y="1044.0" font-family="Arial" font-size="16" font-style="italic" fill="#595959" text-anchor="middle">groups</text>
+<polyline points="280.0,1282 280.0,1505" fill="none" stroke="#44546A" stroke-width="2"/>
+<line x1="290.0" y1="1292.0" x2="270.0" y2="1292.0" stroke="#44546A" stroke-width="2"/>
+<line x1="290.0" y1="1300.0" x2="270.0" y2="1300.0" stroke="#44546A" stroke-width="2"/>
+<line x1="280.0" y1="1485.0" x2="291.0" y2="1505.0" stroke="#44546A" stroke-width="2"/>
+<line x1="280.0" y1="1485.0" x2="280.0" y2="1505.0" stroke="#44546A" stroke-width="2"/>
+<line x1="280.0" y1="1485.0" x2="269.0" y2="1505.0" stroke="#44546A" stroke-width="2"/>
+<line x1="270.0" y1="1477.0" x2="290.0" y2="1477.0" stroke="#44546A" stroke-width="2"/>
+<rect x="241.5" y="1381.5" width="77.0" height="22" rx="4" fill="#FFFFFF" stroke="#D0D7E5"/>
+<text x="280.0" y="1397.5" font-family="Arial" font-size="16" font-style="italic" fill="#595959" text-anchor="middle">imports</text>
+<polyline points="700.0,852 700.0,1045.0 560.0,1045.0 560.0,1605 490,1605" fill="none" stroke="#44546A" stroke-width="2"/>
+<line x1="710.0" y1="862.0" x2="690.0" y2="862.0" stroke="#44546A" stroke-width="2"/>
+<line x1="710.0" y1="870.0" x2="690.0" y2="870.0" stroke="#44546A" stroke-width="2"/>
+<line x1="510.0" y1="1605.0" x2="490.0" y2="1616.0" stroke="#44546A" stroke-width="2"/>
+<line x1="510.0" y1="1605.0" x2="490.0" y2="1605.0" stroke="#44546A" stroke-width="2"/>
+<line x1="510.0" y1="1605.0" x2="490.0" y2="1594.0" stroke="#44546A" stroke-width="2"/>
+<line x1="518.0" y1="1595.0" x2="518.0" y2="1615.0" stroke="#44546A" stroke-width="2"/>
+<rect x="512.5" y="1313.0" width="95.0" height="22" rx="4" fill="#FFFFFF" stroke="#D0D7E5"/>
+<text x="560.0" y="1329.0" font-family="Arial" font-size="16" font-style="italic" fill="#595959" text-anchor="middle">billed on</text>
+<polyline points="490,1695 630,1695" fill="none" stroke="#44546A" stroke-width="2"/>
+<line x1="500.0" y1="1685.0" x2="500.0" y2="1705.0" stroke="#44546A" stroke-width="2"/>
+<line x1="508.0" y1="1685.0" x2="508.0" y2="1705.0" stroke="#44546A" stroke-width="2"/>
+<line x1="610.0" y1="1695.0" x2="630.0" y2="1684.0" stroke="#44546A" stroke-width="2"/>
+<line x1="610.0" y1="1695.0" x2="630.0" y2="1695.0" stroke="#44546A" stroke-width="2"/>
+<line x1="610.0" y1="1695.0" x2="630.0" y2="1706.0" stroke="#44546A" stroke-width="2"/>
+<line x1="602.0" y1="1705.0" x2="602.0" y2="1685.0" stroke="#44546A" stroke-width="2"/>
+<rect x="508.0" y="1683.0" width="104.0" height="22" rx="4" fill="#FFFFFF" stroke="#D0D7E5"/>
+<text x="560.0" y="1699.0" font-family="Arial" font-size="16" font-style="italic" fill="#595959" text-anchor="middle">matched in</text>
+<polyline points="1280.0,1311 1280.0,1445.0 900.0,1445.0 900.0,1505" fill="none" stroke="#44546A" stroke-width="2"/>
+<line x1="1290.0" y1="1321.0" x2="1270.0" y2="1321.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1290.0" y1="1329.0" x2="1270.0" y2="1329.0" stroke="#44546A" stroke-width="2"/>
+<line x1="900.0" y1="1485.0" x2="911.0" y2="1505.0" stroke="#44546A" stroke-width="2"/>
+<line x1="900.0" y1="1485.0" x2="900.0" y2="1505.0" stroke="#44546A" stroke-width="2"/>
+<line x1="900.0" y1="1485.0" x2="889.0" y2="1505.0" stroke="#44546A" stroke-width="2"/>
+<line x1="890.0" y1="1477.0" x2="910.0" y2="1477.0" stroke="#44546A" stroke-width="2"/>
+<rect x="1015.5" y="1433.0" width="149.0" height="22" rx="4" fill="#FFFFFF" stroke="#D0D7E5"/>
+<text x="1090.0" y="1449.0" font-family="Arial" font-size="16" font-style="italic" fill="#595959" text-anchor="middle">aggregated into</text>
+<polyline points="1440.0,1311 1440.0,1505" fill="none" stroke="#44546A" stroke-width="2"/>
+<line x1="1450.0" y1="1321.0" x2="1430.0" y2="1321.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1450.0" y1="1329.0" x2="1430.0" y2="1329.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1440.0" y1="1485.0" x2="1451.0" y2="1505.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1440.0" y1="1485.0" x2="1440.0" y2="1505.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1440.0" y1="1485.0" x2="1429.0" y2="1505.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1430.0" y1="1477.0" x2="1450.0" y2="1477.0" stroke="#44546A" stroke-width="2"/>
+<rect x="1379.0" y="1396.0" width="122.0" height="22" rx="4" fill="#FFFFFF" stroke="#D0D7E5"/>
+<text x="1440.0" y="1412.0" font-family="Arial" font-size="16" font-style="italic" fill="#595959" text-anchor="middle">allocated as</text>
+<polyline points="1750,1545 1610,1545" fill="none" stroke="#44546A" stroke-width="2"/>
+<line x1="1740.0" y1="1555.0" x2="1740.0" y2="1535.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1732.0" y1="1555.0" x2="1732.0" y2="1535.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1630.0" y1="1545.0" x2="1610.0" y2="1556.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1630.0" y1="1545.0" x2="1610.0" y2="1545.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1630.0" y1="1545.0" x2="1610.0" y2="1534.0" stroke="#44546A" stroke-width="2"/>
+<line x1="1638.0" y1="1535.0" x2="1638.0" y2="1555.0" stroke="#44546A" stroke-width="2"/>
+<rect x="1637.0" y="1533.0" width="86.0" height="22" rx="4" fill="#FFFFFF" stroke="#D0D7E5"/>
+<text x="1680.0" y="1549.0" font-family="Arial" font-size="16" font-style="italic" fill="#595959" text-anchor="middle">converts</text>
+<rect x="70" y="215" width="420" height="236" rx="6" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+<rect x="70" y="215" width="420" height="48" rx="6" fill="#1F3864"/>
+<rect x="70" y="255" width="420" height="8" fill="#1F3864"/>
+<text x="280.0" y="246" font-family="Arial" font-size="22" font-weight="bold" fill="#FFFFFF" text-anchor="middle">ORG_NODE</text>
+<text x="84" y="288" font-family="Arial" font-size="15" font-weight="bold" fill="#C00000">PK</text>
+<text x="118" y="288" font-family="Arial" font-size="18" fill="#262626">node_id</text>
+<text x="84" y="317" font-family="Arial" font-size="15" font-weight="bold" fill="#2E75B6">FK</text>
+<text x="118" y="317" font-family="Arial" font-size="18" fill="#262626">tenant_id</text>
+<text x="84" y="346" font-family="Arial" font-size="15" font-weight="bold" fill="#2E75B6">FK</text>
+<text x="118" y="346" font-family="Arial" font-size="18" fill="#262626">parent_id (self)</text>
+<text x="118" y="375" font-family="Arial" font-size="18" fill="#262626">node_type: cost centre | team | project</text>
+<text x="118" y="404" font-family="Arial" font-size="18" fill="#262626">owner</text>
+<text x="118" y="433" font-family="Arial" font-size="18" fill="#262626">valid_from / valid_to (SCD-2)</text>
+<rect x="630" y="215" width="420" height="207" rx="6" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+<rect x="630" y="215" width="420" height="48" rx="6" fill="#1F3864"/>
+<rect x="630" y="255" width="420" height="8" fill="#1F3864"/>
+<text x="840.0" y="246" font-family="Arial" font-size="22" font-weight="bold" fill="#FFFFFF" text-anchor="middle">APPLICATION</text>
+<text x="644" y="288" font-family="Arial" font-size="15" font-weight="bold" fill="#C00000">PK</text>
+<text x="678" y="288" font-family="Arial" font-size="18" fill="#262626">app_id</text>
+<text x="644" y="317" font-family="Arial" font-size="15" font-weight="bold" fill="#2E75B6">FK</text>
+<text x="678" y="317" font-family="Arial" font-size="18" fill="#262626">owner_node_id</text>
+<text x="678" y="346" font-family="Arial" font-size="18" fill="#262626">app_type: internal | 3rd-party | embedded</text>
+<text x="678" y="375" font-family="Arial" font-size="18" fill="#262626">criticality tier</text>
+<text x="678" y="404" font-family="Arial" font-size="18" fill="#262626">data classification</text>
+<rect x="1190" y="215" width="420" height="236" rx="6" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+<rect x="1190" y="215" width="420" height="48" rx="6" fill="#1F3864"/>
+<rect x="1190" y="255" width="420" height="8" fill="#1F3864"/>
+<text x="1400.0" y="246" font-family="Arial" font-size="22" font-weight="bold" fill="#FFFFFF" text-anchor="middle">CREDENTIAL</text>
+<text x="1204" y="288" font-family="Arial" font-size="15" font-weight="bold" fill="#C00000">PK</text>
+<text x="1238" y="288" font-family="Arial" font-size="18" fill="#262626">credential_id (virtual key)</text>
+<text x="1204" y="317" font-family="Arial" font-size="15" font-weight="bold" fill="#2E75B6">FK</text>
+<text x="1238" y="317" font-family="Arial" font-size="18" fill="#262626">app_id</text>
+<text x="1238" y="346" font-family="Arial" font-size="18" fill="#262626">environment</text>
+<text x="1238" y="375" font-family="Arial" font-size="18" fill="#262626">allowed models / regions</text>
+<text x="1238" y="404" font-family="Arial" font-size="18" fill="#262626">rate &amp; spend limits</text>
+<text x="1238" y="433" font-family="Arial" font-size="18" fill="#262626">status, rotated_at</text>
+<rect x="1750" y="215" width="420" height="207" rx="6" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+<rect x="1750" y="215" width="420" height="48" rx="6" fill="#1F3864"/>
+<rect x="1750" y="255" width="420" height="8" fill="#1F3864"/>
+<text x="1960.0" y="246" font-family="Arial" font-size="22" font-weight="bold" fill="#FFFFFF" text-anchor="middle">USE_CASE</text>
+<text x="1764" y="288" font-family="Arial" font-size="15" font-weight="bold" fill="#C00000">PK</text>
+<text x="1798" y="288" font-family="Arial" font-size="18" fill="#262626">use_case_id</text>
+<text x="1764" y="317" font-family="Arial" font-size="15" font-weight="bold" fill="#2E75B6">FK</text>
+<text x="1798" y="317" font-family="Arial" font-size="18" fill="#262626">app_id</text>
+<text x="1798" y="346" font-family="Arial" font-size="18" fill="#262626">unit_of_work (e.g. 'KYC file')</text>
+<text x="1798" y="375" font-family="Arial" font-size="18" fill="#262626">quality owner</text>
+<text x="1798" y="404" font-family="Arial" font-size="18" fill="#262626">eval suite ref</text>
+<rect x="2310" y="215" width="420" height="207" rx="6" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+<rect x="2310" y="215" width="420" height="48" rx="6" fill="#1F3864"/>
+<rect x="2310" y="255" width="420" height="8" fill="#1F3864"/>
+<text x="2520.0" y="246" font-family="Arial" font-size="22" font-weight="bold" fill="#FFFFFF" text-anchor="middle">BUDGET</text>
+<text x="2324" y="288" font-family="Arial" font-size="15" font-weight="bold" fill="#C00000">PK</text>
+<text x="2358" y="288" font-family="Arial" font-size="18" fill="#262626">budget_id</text>
+<text x="2324" y="317" font-family="Arial" font-size="15" font-weight="bold" fill="#2E75B6">FK</text>
+<text x="2358" y="317" font-family="Arial" font-size="18" fill="#262626">scope (node | app | use case)</text>
+<text x="2358" y="346" font-family="Arial" font-size="18" fill="#262626">period, amount, currency</text>
+<text x="2358" y="375" font-family="Arial" font-size="18" fill="#262626">thresholds 50/80/100 %</text>
+<text x="2358" y="404" font-family="Arial" font-size="18" fill="#262626">enforcement: notify | throttle | block</text>
+<rect x="70" y="645" width="420" height="236" rx="6" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+<rect x="70" y="645" width="420" height="48" rx="6" fill="#1F3864"/>
+<rect x="70" y="685" width="420" height="8" fill="#1F3864"/>
+<text x="280.0" y="676" font-family="Arial" font-size="22" font-weight="bold" fill="#FFFFFF" text-anchor="middle">TENANT</text>
+<text x="84" y="718" font-family="Arial" font-size="15" font-weight="bold" fill="#C00000">PK</text>
+<text x="118" y="718" font-family="Arial" font-size="18" fill="#262626">tenant_id</text>
+<text x="118" y="747" font-family="Arial" font-size="18" fill="#262626">legal entity</text>
+<text x="118" y="776" font-family="Arial" font-size="18" fill="#262626">home region</text>
+<text x="118" y="805" font-family="Arial" font-size="18" fill="#262626">reporting currency</text>
+<text x="118" y="834" font-family="Arial" font-size="18" fill="#262626">FX policy</text>
+<text x="118" y="863" font-family="Arial" font-size="18" fill="#262626">retention policy</text>
+<rect x="630" y="645" width="420" height="207" rx="6" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+<rect x="630" y="645" width="420" height="48" rx="6" fill="#1F3864"/>
+<rect x="630" y="685" width="420" height="8" fill="#1F3864"/>
+<text x="840.0" y="676" font-family="Arial" font-size="22" font-weight="bold" fill="#FFFFFF" text-anchor="middle">PROVIDER_ACCOUNT</text>
+<text x="644" y="718" font-family="Arial" font-size="15" font-weight="bold" fill="#C00000">PK</text>
+<text x="678" y="718" font-family="Arial" font-size="18" fill="#262626">provider_account_id</text>
+<text x="644" y="747" font-family="Arial" font-size="15" font-weight="bold" fill="#2E75B6">FK</text>
+<text x="678" y="747" font-family="Arial" font-size="18" fill="#262626">tenant_id</text>
+<text x="678" y="776" font-family="Arial" font-size="18" fill="#262626">provider + platform</text>
+<text x="678" y="805" font-family="Arial" font-size="18" fill="#262626">org / project / workspace</text>
+<text x="678" y="834" font-family="Arial" font-size="18" fill="#262626">cloud account / subscription</text>
+<rect x="1190" y="645" width="420" height="265" rx="6" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+<rect x="1190" y="645" width="420" height="48" rx="6" fill="#1F3864"/>
+<rect x="1190" y="685" width="420" height="8" fill="#1F3864"/>
+<text x="1400.0" y="676" font-family="Arial" font-size="22" font-weight="bold" fill="#FFFFFF" text-anchor="middle">USAGE_EVENT</text>
+<text x="1204" y="718" font-family="Arial" font-size="15" font-weight="bold" fill="#C00000">PK</text>
+<text x="1238" y="718" font-family="Arial" font-size="18" fill="#262626">event_id (UUIDv7)</text>
+<text x="1204" y="747" font-family="Arial" font-size="15" font-weight="bold" fill="#2E75B6">FK</text>
+<text x="1238" y="747" font-family="Arial" font-size="18" fill="#262626">credential_id, use_case_id</text>
+<text x="1204" y="776" font-family="Arial" font-size="15" font-weight="bold" fill="#2E75B6">FK</text>
+<text x="1238" y="776" font-family="Arial" font-size="18" fill="#262626">sku_id, session_id</text>
+<text x="1238" y="805" font-family="Arial" font-size="18" fill="#262626">token classes (6 canonical)</text>
+<text x="1238" y="834" font-family="Arial" font-size="18" fill="#262626">status, finish_reason, attempt</text>
+<text x="1238" y="863" font-family="Arial" font-size="18" fill="#262626">ts_start / ts_end, region</text>
+<text x="1238" y="892" font-family="Arial" font-size="18" fill="#262626">raw_usage (verbatim JSON)</text>
+<rect x="1750" y="645" width="420" height="207" rx="6" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+<rect x="1750" y="645" width="420" height="48" rx="6" fill="#1F3864"/>
+<rect x="1750" y="685" width="420" height="8" fill="#1F3864"/>
+<text x="1960.0" y="676" font-family="Arial" font-size="22" font-weight="bold" fill="#FFFFFF" text-anchor="middle">MODEL_SKU</text>
+<text x="1764" y="718" font-family="Arial" font-size="15" font-weight="bold" fill="#C00000">PK</text>
+<text x="1798" y="718" font-family="Arial" font-size="18" fill="#262626">sku_id</text>
+<text x="1798" y="747" font-family="Arial" font-size="18" fill="#262626">provider, platform, model version</text>
+<text x="1798" y="776" font-family="Arial" font-size="18" fill="#262626">token class, tier, region</text>
+<text x="1798" y="805" font-family="Arial" font-size="18" fill="#262626">context tier, cache TTL</text>
+<text x="1798" y="834" font-family="Arial" font-size="18" fill="#262626">model family / class</text>
+<rect x="2310" y="645" width="420" height="207" rx="6" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+<rect x="2310" y="645" width="420" height="48" rx="6" fill="#1F3864"/>
+<rect x="2310" y="685" width="420" height="8" fill="#1F3864"/>
+<text x="2520.0" y="676" font-family="Arial" font-size="22" font-weight="bold" fill="#FFFFFF" text-anchor="middle">PRICE_BOOK</text>
+<text x="2324" y="718" font-family="Arial" font-size="15" font-weight="bold" fill="#C00000">PK</text>
+<text x="2358" y="718" font-family="Arial" font-size="18" fill="#262626">price_book_id + version</text>
+<text x="2324" y="747" font-family="Arial" font-size="15" font-weight="bold" fill="#2E75B6">FK</text>
+<text x="2358" y="747" font-family="Arial" font-size="18" fill="#262626">contract_id</text>
+<text x="2358" y="776" font-family="Arial" font-size="18" fill="#262626">pricing currency</text>
+<text x="2358" y="805" font-family="Arial" font-size="18" fill="#262626">effective_from / effective_to</text>
+<text x="2358" y="834" font-family="Arial" font-size="18" fill="#262626">recorded_at, approved_by</text>
+<rect x="70" y="1075" width="420" height="207" rx="6" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+<rect x="70" y="1075" width="420" height="48" rx="6" fill="#1F3864"/>
+<rect x="70" y="1115" width="420" height="8" fill="#1F3864"/>
+<text x="280.0" y="1106" font-family="Arial" font-size="22" font-weight="bold" fill="#FFFFFF" text-anchor="middle">CONNECTOR_RUN</text>
+<text x="84" y="1148" font-family="Arial" font-size="15" font-weight="bold" fill="#C00000">PK</text>
+<text x="118" y="1148" font-family="Arial" font-size="18" fill="#262626">run_id</text>
+<text x="118" y="1177" font-family="Arial" font-size="18" fill="#262626">source (API | CUR | export)</text>
+<text x="118" y="1206" font-family="Arial" font-size="18" fill="#262626">watermark from / to</text>
+<text x="118" y="1235" font-family="Arial" font-size="18" fill="#262626">source schema version</text>
+<text x="118" y="1264" font-family="Arial" font-size="18" fill="#262626">status, row counts</text>
+<rect x="630" y="1075" width="420" height="207" rx="6" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+<rect x="630" y="1075" width="420" height="48" rx="6" fill="#1F3864"/>
+<rect x="630" y="1115" width="420" height="8" fill="#1F3864"/>
+<text x="840.0" y="1106" font-family="Arial" font-size="22" font-weight="bold" fill="#FFFFFF" text-anchor="middle">SESSION_WORKFLOW</text>
+<text x="644" y="1148" font-family="Arial" font-size="15" font-weight="bold" fill="#C00000">PK</text>
+<text x="678" y="1148" font-family="Arial" font-size="18" fill="#262626">session_id</text>
+<text x="678" y="1177" font-family="Arial" font-size="18" fill="#262626">workflow_id, agent_run_id</text>
+<text x="678" y="1206" font-family="Arial" font-size="18" fill="#262626">start / end</text>
+<text x="678" y="1235" font-family="Arial" font-size="18" fill="#262626">outcome (success | fail)</text>
+<text x="678" y="1264" font-family="Arial" font-size="18" fill="#262626">steps, total cost (derived)</text>
+<rect x="1190" y="1075" width="420" height="236" rx="6" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+<rect x="1190" y="1075" width="420" height="48" rx="6" fill="#1F3864"/>
+<rect x="1190" y="1115" width="420" height="8" fill="#1F3864"/>
+<text x="1400.0" y="1106" font-family="Arial" font-size="22" font-weight="bold" fill="#FFFFFF" text-anchor="middle">RATED_USAGE</text>
+<text x="1204" y="1148" font-family="Arial" font-size="15" font-weight="bold" fill="#C00000">PK</text>
+<text x="1238" y="1148" font-family="Arial" font-size="18" fill="#262626">event_id + rating_run_id</text>
+<text x="1204" y="1177" font-family="Arial" font-size="15" font-weight="bold" fill="#2E75B6">FK</text>
+<text x="1238" y="1177" font-family="Arial" font-size="18" fill="#262626">rate_id</text>
+<text x="1238" y="1206" font-family="Arial" font-size="18" fill="#262626">list_cost</text>
+<text x="1238" y="1235" font-family="Arial" font-size="18" fill="#262626">contracted_cost</text>
+<text x="1238" y="1264" font-family="Arial" font-size="18" fill="#262626">effective_cost</text>
+<text x="1238" y="1293" font-family="Arial" font-size="18" fill="#262626">is_current</text>
+<rect x="1750" y="1075" width="420" height="207" rx="6" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+<rect x="1750" y="1075" width="420" height="48" rx="6" fill="#1F3864"/>
+<rect x="1750" y="1115" width="420" height="8" fill="#1F3864"/>
+<text x="1960.0" y="1106" font-family="Arial" font-size="22" font-weight="bold" fill="#FFFFFF" text-anchor="middle">PRICE_RATE</text>
+<text x="1764" y="1148" font-family="Arial" font-size="15" font-weight="bold" fill="#C00000">PK</text>
+<text x="1798" y="1148" font-family="Arial" font-size="18" fill="#262626">rate_id</text>
+<text x="1764" y="1177" font-family="Arial" font-size="15" font-weight="bold" fill="#2E75B6">FK</text>
+<text x="1798" y="1177" font-family="Arial" font-size="18" fill="#262626">price_book_id, sku_id</text>
+<text x="1798" y="1206" font-family="Arial" font-size="18" fill="#262626">unit (per 1M tokens | call)</text>
+<text x="1798" y="1235" font-family="Arial" font-size="18" fill="#262626">list_price</text>
+<text x="1798" y="1264" font-family="Arial" font-size="18" fill="#262626">contracted_price</text>
+<rect x="2310" y="1075" width="420" height="207" rx="6" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+<rect x="2310" y="1075" width="420" height="48" rx="6" fill="#1F3864"/>
+<rect x="2310" y="1115" width="420" height="8" fill="#1F3864"/>
+<text x="2520.0" y="1106" font-family="Arial" font-size="22" font-weight="bold" fill="#FFFFFF" text-anchor="middle">CONTRACT</text>
+<text x="2324" y="1148" font-family="Arial" font-size="15" font-weight="bold" fill="#C00000">PK</text>
+<text x="2358" y="1148" font-family="Arial" font-size="18" fill="#262626">contract_id</text>
+<text x="2358" y="1177" font-family="Arial" font-size="18" fill="#262626">provider, term dates</text>
+<text x="2358" y="1206" font-family="Arial" font-size="18" fill="#262626">discount % / volume tiers</text>
+<text x="2358" y="1235" font-family="Arial" font-size="18" fill="#262626">commitment amount, period</text>
+<text x="2358" y="1264" font-family="Arial" font-size="18" fill="#262626">prepaid credits, burn-down</text>
+<rect x="70" y="1505" width="420" height="207" rx="6" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+<rect x="70" y="1505" width="420" height="48" rx="6" fill="#1F3864"/>
+<rect x="70" y="1545" width="420" height="8" fill="#1F3864"/>
+<text x="280.0" y="1536" font-family="Arial" font-size="22" font-weight="bold" fill="#FFFFFF" text-anchor="middle">INVOICE_LINE</text>
+<text x="84" y="1578" font-family="Arial" font-size="15" font-weight="bold" fill="#C00000">PK</text>
+<text x="118" y="1578" font-family="Arial" font-size="18" fill="#262626">invoice_line_id</text>
+<text x="84" y="1607" font-family="Arial" font-size="15" font-weight="bold" fill="#2E75B6">FK</text>
+<text x="118" y="1607" font-family="Arial" font-size="18" fill="#262626">provider_account_id</text>
+<text x="118" y="1636" font-family="Arial" font-size="18" fill="#262626">period, meter / usage type</text>
+<text x="118" y="1665" font-family="Arial" font-size="18" fill="#262626">quantity, billed_cost</text>
+<text x="118" y="1694" font-family="Arial" font-size="18" fill="#262626">billing currency, credits, tax</text>
+<rect x="630" y="1505" width="420" height="207" rx="6" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+<rect x="630" y="1505" width="420" height="48" rx="6" fill="#1F3864"/>
+<rect x="630" y="1545" width="420" height="8" fill="#1F3864"/>
+<text x="840.0" y="1536" font-family="Arial" font-size="22" font-weight="bold" fill="#FFFFFF" text-anchor="middle">RECONCILIATION</text>
+<text x="644" y="1578" font-family="Arial" font-size="15" font-weight="bold" fill="#C00000">PK</text>
+<text x="678" y="1578" font-family="Arial" font-size="18" fill="#262626">recon_id</text>
+<text x="678" y="1607" font-family="Arial" font-size="18" fill="#262626">grain (account, model, day)</text>
+<text x="678" y="1636" font-family="Arial" font-size="18" fill="#262626">rated vs billed</text>
+<text x="678" y="1665" font-family="Arial" font-size="18" fill="#262626">variance %, status</text>
+<text x="678" y="1694" font-family="Arial" font-size="18" fill="#262626">adjustment posted</text>
+<rect x="1190" y="1505" width="420" height="207" rx="6" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+<rect x="1190" y="1505" width="420" height="48" rx="6" fill="#1F3864"/>
+<rect x="1190" y="1545" width="420" height="8" fill="#1F3864"/>
+<text x="1400.0" y="1536" font-family="Arial" font-size="22" font-weight="bold" fill="#FFFFFF" text-anchor="middle">COST_ALLOCATION</text>
+<text x="1204" y="1578" font-family="Arial" font-size="15" font-weight="bold" fill="#C00000">PK</text>
+<text x="1238" y="1578" font-family="Arial" font-size="18" fill="#262626">allocation_id</text>
+<text x="1204" y="1607" font-family="Arial" font-size="15" font-weight="bold" fill="#2E75B6">FK</text>
+<text x="1238" y="1607" font-family="Arial" font-size="18" fill="#262626">org_node_id, period</text>
+<text x="1238" y="1636" font-family="Arial" font-size="18" fill="#262626">method + confidence</text>
+<text x="1238" y="1665" font-family="Arial" font-size="18" fill="#262626">allocated cost (reporting ccy)</text>
+<text x="1204" y="1694" font-family="Arial" font-size="15" font-weight="bold" fill="#2E75B6">FK</text>
+<text x="1238" y="1694" font-family="Arial" font-size="18" fill="#262626">fx_rate_id</text>
+<rect x="1750" y="1505" width="420" height="178" rx="6" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+<rect x="1750" y="1505" width="420" height="48" rx="6" fill="#1F3864"/>
+<rect x="1750" y="1545" width="420" height="8" fill="#1F3864"/>
+<text x="1960.0" y="1536" font-family="Arial" font-size="22" font-weight="bold" fill="#FFFFFF" text-anchor="middle">FX_RATE</text>
+<text x="1764" y="1578" font-family="Arial" font-size="15" font-weight="bold" fill="#C00000">PK</text>
+<text x="1798" y="1578" font-family="Arial" font-size="18" fill="#262626">fx_rate_id</text>
+<text x="1798" y="1607" font-family="Arial" font-size="18" fill="#262626">date, from / to currency</text>
+<text x="1798" y="1636" font-family="Arial" font-size="18" fill="#262626">rate type: daily | month-end | budget</text>
+<text x="1798" y="1665" font-family="Arial" font-size="18" fill="#262626">source</text>
+<rect x="2310" y="1505" width="420" height="207" rx="6" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+<rect x="2310" y="1505" width="420" height="48" rx="6" fill="#1F3864"/>
+<rect x="2310" y="1545" width="420" height="8" fill="#1F3864"/>
+<text x="2520.0" y="1536" font-family="Arial" font-size="22" font-weight="bold" fill="#FFFFFF" text-anchor="middle">OPPORTUNITY</text>
+<text x="2324" y="1578" font-family="Arial" font-size="15" font-weight="bold" fill="#C00000">PK</text>
+<text x="2358" y="1578" font-family="Arial" font-size="18" fill="#262626">opportunity_id</text>
+<text x="2324" y="1607" font-family="Arial" font-size="15" font-weight="bold" fill="#2E75B6">FK</text>
+<text x="2358" y="1607" font-family="Arial" font-size="18" fill="#262626">use_case_id, lever</text>
+<text x="2358" y="1636" font-family="Arial" font-size="18" fill="#262626">baseline, est. monthly saving</text>
+<text x="2358" y="1665" font-family="Arial" font-size="18" fill="#262626">confidence, effort, score</text>
+<text x="2358" y="1694" font-family="Arial" font-size="18" fill="#262626">status: identified → validated</text>
+<text x="70" y="1805" font-family="Arial" font-size="15" fill="#595959">Notation: one bar pair = exactly one; crow's foot = many. <tspan font-weight="bold" fill="#C00000">PK</tspan> primary key, <tspan font-weight="bold" fill="#2E75B6">FK</tspan> foreign key. Usage events are immutable; rated usage is versioned by rating_run_id; price books are bitemporal.</text>
+</svg>

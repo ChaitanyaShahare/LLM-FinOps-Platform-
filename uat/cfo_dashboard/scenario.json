@@ -1,0 +1,155 @@
+{
+  "_comment": "UAT-16 scenario: a fictional 250-person company. Every figure is dummy data. generate.py turns this into 101 days of gateway events, provider usage reports, provider cost reports and invoices with a fixed seed.",
+  "seed": 20261211,
+  "tenant": {"tenant_id": "acme-uat", "name": "Acme Retail Co (UAT)", "reporting_currency": "USD", "home_region": "ap-south-1"},
+  "period": {"start": "2026-09-01", "end_inclusive": "2026-12-10", "today": "2026-12-11"},
+  "growth_per_day": 0.0019,
+
+  "org": {
+    "business_units": [
+      {"bu_id": "bu-customer", "name": "Customer Operations", "monthly_budget": 1500},
+      {"bu_id": "bu-product", "name": "Product & Engineering", "monthly_budget": 1900},
+      {"bu_id": "bu-finance", "name": "Finance & Operations", "monthly_budget": 350},
+      {"bu_id": "bu-growth", "name": "Sales & Marketing", "monthly_budget": 750}
+    ],
+    "teams": [
+      {"team_id": "team-support", "name": "Customer Support", "bu_id": "bu-customer"},
+      {"team_id": "team-platform", "name": "Platform Engineering", "bu_id": "bu-product"},
+      {"team_id": "team-data", "name": "Data & ML", "bu_id": "bu-product"},
+      {"team_id": "team-finops", "name": "Finance Operations", "bu_id": "bu-finance"},
+      {"team_id": "team-marketing", "name": "Growth Marketing", "bu_id": "bu-growth"}
+    ]
+  },
+
+  "provider_accounts": [
+    {"provider_account_id": "pa-anthropic-main", "provider": "anthropic", "platform": "anthropic_direct", "gateway": true, "label": "Anthropic (gateway)"},
+    {"provider_account_id": "pa-openai-main", "provider": "openai", "platform": "openai_direct", "gateway": true, "label": "OpenAI (gateway)"},
+    {"provider_account_id": "pa-openai-marketing", "provider": "openai", "platform": "openai_direct", "gateway": false, "label": "OpenAI marketing org (connector only)"},
+    {"provider_account_id": "pa-aws-bedrock", "provider": "anthropic", "platform": "aws_bedrock", "gateway": true, "label": "AWS Bedrock (gateway)"},
+    {"provider_account_id": "pa-gcp-vertex", "provider": "google", "platform": "vertex_ai", "gateway": true, "label": "Google Vertex AI (gateway)"},
+    {"provider_account_id": "pa-vllm-cluster", "provider": "vllm", "platform": "vllm", "gateway": true, "label": "Self-hosted vLLM (gateway)"},
+    {"provider_account_id": "pa-saas-tools", "provider": "saas", "platform": "invoice", "gateway": false, "label": "Third-party AI SaaS (invoice only)"}
+  ],
+
+  "applications": [
+    {"app_id": "support-assistant", "name": "Customer support assistant", "team_id": "team-support", "app_type": "internal",
+     "use_case": {"id": "uc-support-ticket", "name": "Resolve a support ticket", "unit": "ticket resolved", "batch_eligible": false},
+     "capture": "gateway", "account": "pa-anthropic-main", "provider": "anthropic", "platform": "anthropic_direct", "model": "claude-opus-5-5",
+     "env": "prod", "calls_per_day": 430, "weekend_factor": 0.6, "hours": [7, 21], "stream": true,
+     "tokens": {"cached_prefix": 40000, "uncached": 6000, "output": 1200}, "cache_write_every": 20, "prefix_hashes": ["h:support-kb-v14"],
+     "context_window": 200000, "latency_ms": [2600, 6200],
+     "patterns": {"abandoned_stream_rate": 0.05},
+     "outcome_per_call": 0.29, "monthly_budget": 1000},
+
+    {"app_id": "ticket-triage", "name": "Ticket triage classifier", "team_id": "team-support", "app_type": "internal",
+     "use_case": {"id": "uc-ticket-triage", "name": "Classify an incoming ticket", "unit": "ticket classified", "batch_eligible": false},
+     "capture": "gateway", "account": "pa-openai-main", "provider": "openai", "platform": "openai_direct", "model": "gpt-4o",
+     "env": "prod", "calls_per_day": 480, "weekend_factor": 0.55, "hours": [6, 22], "stream": false,
+     "tokens": {"uncached": 7000, "output": 25}, "context_window": 128000, "latency_ms": [700, 1500],
+     "patterns": {}, "outcome_per_call": 1.0},
+
+    {"app_id": "invoice-extractor", "name": "Supplier invoice extractor", "team_id": "team-finops", "app_type": "internal",
+     "use_case": {"id": "uc-invoice-extract", "name": "Extract a supplier invoice", "unit": "invoice processed", "batch_eligible": true},
+     "capture": "gateway", "account": "pa-anthropic-main", "provider": "anthropic", "platform": "anthropic_direct", "model": "claude-sonnet-5-5",
+     "env": "prod", "calls_per_day": 175, "weekend_factor": 0.0, "hours": [1, 3], "stream": false,
+     "tokens": {"uncached": 22000, "output": 2200}, "context_window": 200000, "latency_ms": [5000, 11000],
+     "patterns": {"truncation_rate": 0.06, "max_tokens": 4096},
+     "outcome_per_call": 1.0, "monthly_budget": 250},
+
+    {"app_id": "code-review-bot", "name": "Pull-request review bot", "team_id": "team-platform", "app_type": "internal",
+     "use_case": {"id": "uc-pr-review", "name": "Review a pull request", "unit": "pull request reviewed", "batch_eligible": false},
+     "capture": "gateway", "account": "pa-anthropic-main", "provider": "anthropic", "platform": "anthropic_direct", "model": "claude-opus-5-5",
+     "env": "prod", "calls_per_day": 90, "weekend_factor": 0.1, "hours": [8, 20], "stream": false,
+     "tokens": {"uncached": 30000, "output": 1800}, "prefix_hashes": ["h:review-guide-v3", "h:review-guide-v3-mono"],
+     "context_window": 200000, "latency_ms": [8000, 19000],
+     "patterns": {"billed_failure_rate": 0.08},
+     "outcome_per_call": 1.0, "monthly_budget": 400},
+
+    {"app_id": "knowledge-search", "name": "Internal knowledge search (RAG)", "team_id": "team-data", "app_type": "internal",
+     "use_case": {"id": "uc-kb-answer", "name": "Answer an employee question", "unit": "question answered", "batch_eligible": false},
+     "capture": "gateway", "account": "pa-gcp-vertex", "provider": "google", "platform": "vertex_ai", "model": "gemini-2.5-pro",
+     "env": "prod", "calls_per_day": 400, "weekend_factor": 0.25, "hours": [8, 19], "stream": true,
+     "tokens": {"uncached": 10000, "output": 700, "thoughts": 300}, "prefix_hashes": ["h:kb-hr-policies", "h:kb-eng-wiki", "h:kb-it-runbooks"],
+     "context_window": 1000000, "latency_ms": [1800, 4200],
+     "patterns": {}, "outcome_per_call": 0.95},
+
+    {"app_id": "ops-agent", "name": "IT operations agent", "team_id": "team-platform", "app_type": "internal",
+     "use_case": {"id": "uc-ops-task", "name": "Complete an IT operations task", "unit": "task completed", "batch_eligible": false},
+     "capture": "gateway", "account": "pa-aws-bedrock", "provider": "anthropic", "platform": "aws_bedrock", "model": "claude-sonnet-5-5",
+     "env": "prod", "runs_per_day": 44, "steps_per_run": 7, "weekend_factor": 0.5, "hours": [0, 24], "stream": false,
+     "tokens": {"uncached": 14000, "output": 600}, "context_window": 200000, "latency_ms": [1500, 4000],
+     "patterns": {"billed_failure_rate": 0.05, "runaway_days": ["2026-11-18", "2026-11-19"], "runaway_steps": 900},
+     "outcome_per_run": 0.9, "monthly_budget": 340},
+
+    {"app_id": "ml-sandbox", "name": "ML experimentation sandbox", "team_id": "team-data", "app_type": "internal",
+     "use_case": {"id": "uc-experiment", "name": "Run a model experiment", "unit": "experiment run", "batch_eligible": false},
+     "capture": "gateway", "account": "pa-anthropic-main", "provider": "anthropic", "platform": "anthropic_direct", "model": "claude-opus-5-5",
+     "model_after": {"date": "2026-11-01", "model": "claude-haiku-5-5"},
+     "env": "dev", "calls_per_day": 140, "weekend_factor": 0.1, "hours": [9, 19], "stream": false,
+     "tokens": {"uncached": 6000, "output": 1000}, "context_window": 200000, "latency_ms": [1500, 5000],
+     "patterns": {}, "outcome_per_call": 1.0, "monthly_budget": 150},
+
+    {"app_id": "doc-classifier", "name": "Document classifier (self-hosted)", "team_id": "team-data", "app_type": "internal",
+     "use_case": {"id": "uc-doc-classify", "name": "Classify a scanned document batch", "unit": "document batch", "batch_eligible": true},
+     "capture": "gateway", "account": "pa-vllm-cluster", "provider": "vllm", "platform": "vllm", "model": "llama-3.3-70b-instruct",
+     "env": "prod", "calls_per_day": 240, "weekend_factor": 1.0, "hours": [0, 24], "stream": false,
+     "tokens": {"uncached": 23500, "output": 500}, "context_window": 131072, "latency_ms": [3000, 9000],
+     "patterns": {}, "outcome_per_call": 1.0},
+
+    {"app_id": "sales-email-writer", "name": "Sales email writer", "team_id": "team-marketing", "app_type": "third_party_byok",
+     "use_case": {"id": "uc-sales-email", "name": "Draft a sales email", "unit": "email drafted", "batch_eligible": false},
+     "capture": "connector", "account": "pa-openai-marketing", "monthly_budget": 300},
+    {"app_id": "campaign-insights", "name": "Campaign insights (nightly)", "team_id": "team-marketing", "app_type": "internal",
+     "use_case": {"id": "uc-campaign-report", "name": "Produce a campaign report", "unit": "campaign report", "batch_eligible": true},
+     "capture": "connector", "account": "pa-openai-marketing"},
+    {"app_id": "lead-scoring", "name": "Lead scoring", "team_id": "team-marketing", "app_type": "internal",
+     "use_case": {"id": "uc-lead-score", "name": "Score an inbound lead", "unit": "lead scored", "batch_eligible": false},
+     "capture": "connector", "account": "pa-openai-marketing"}
+  ],
+
+  "connector_usage": {
+    "openai": {
+      "account": "pa-openai-marketing",
+      "mappings": {
+        "key_mkt_writer": {"app_id": "sales-email-writer", "use_case_id": "uc-sales-email", "environment": "prod"},
+        "proj_campaigns": {"app_id": "campaign-insights", "use_case_id": "uc-campaign-report", "environment": "prod"},
+        "key_lead_score": {"app_id": "lead-scoring", "use_case_id": "uc-lead-score", "environment": "prod"}
+      },
+      "buckets": [
+        {"api_key_id": "key_mkt_writer", "project_id": "proj_outreach", "model": "gpt-4o", "batch": false, "input": 2200000, "cached": 400000, "output": 500000, "requests": 900, "weekend_factor": 0.15, "outcome_per_request": 0.7},
+        {"api_key_id": "key_mkt_writer", "project_id": "proj_outreach", "model": "gpt-4o-mini", "batch": false, "input": 6000000, "cached": 0, "output": 1500000, "requests": 3100, "weekend_factor": 0.15, "outcome_per_request": 0.0},
+        {"api_key_id": "key_campaign_batch", "project_id": "proj_campaigns", "model": "gpt-4o", "batch": true, "input": 4000000, "cached": 0, "output": 300000, "requests": 120, "weekend_factor": 1.0, "outcome_per_request": 0.05},
+        {"api_key_id": "key_lead_score", "project_id": "proj_leads", "model": "gpt-4o", "batch": false, "input": 1800000, "cached": 0, "output": 40000, "requests": 1600, "weekend_factor": 0.3, "outcome_per_request": 1.0},
+        {"api_key_id": "key_prototype_jd", "project_id": "proj_default", "model": "gpt-4o", "batch": false, "input": 900000, "cached": 0, "output": 200000, "requests": 450, "weekend_factor": 0.2, "outcome_per_request": 0.0}
+      ]
+    }
+  },
+
+  "price_books": {
+    "anthropic_direct": {
+      "provider": "anthropic",
+      "list": {
+        "claude-opus-5-5": {"input_uncached": "4", "input_cache_read": "0.20", "input_cache_write_5m": "5", "output": "20"},
+        "claude-sonnet-5-5": {"input_uncached": "2", "input_cache_read": "0.10", "input_cache_write_5m": "2.50", "output": "10"},
+        "claude-haiku-5-5": {"input_uncached": "0.10", "input_cache_read": "0.01", "input_cache_write_5m": "0.125", "output": "0.50"}
+      },
+      "contract": {"discount_pct": "12", "signed_on": "2026-10-15", "effective_from": "2026-10-01"}
+    },
+    "aws_bedrock": {"provider": "anthropic", "list": {"claude-sonnet-5-5": {"input_uncached": "2", "input_cache_read": "0.10", "input_cache_write_5m": "2.50", "output": "10"}}, "discount_pct": "5"},
+    "vertex_ai": {"provider": "google", "list": {"gemini-2.5-pro": {"input_uncached": "1.25", "input_cache_read": "0.125", "output": "10"}, "gemini-2.5-flash": {"input_uncached": "0.30", "input_cache_read": "0.03", "output": "2.50"}}},
+    "openai_direct": {"provider": "openai", "list": {"gpt-4o": {"input_uncached": "2.50", "input_cache_read": "1.25", "output": "10"}, "gpt-4o-mini": {"input_uncached": "0.15", "input_cache_read": "0.075", "output": "0.60"}}, "batch_factor": "0.5"},
+    "vllm": {"provider": "vllm", "infra_monthly": {"gpu": "420", "cpu_storage_network": "60", "monitoring_operations": "150", "amortised_setup": "90"}, "planned_monthly_tokens": 180000000, "model": "llama-3.3-70b-instruct"}
+  },
+
+  "billing": {
+    "bypass": [
+      {"account": "pa-anthropic-main", "model": "claude-opus-5-5", "from": "2026-09-01", "to": "2026-09-30", "daily_usd": "4"},
+      {"account": "pa-anthropic-main", "model": "claude-opus-5-5", "from": "2026-10-01", "to": "2026-10-09", "daily_usd": "3"}
+    ],
+    "timing_lag_day": {"account": "pa-openai-main", "date": "2026-12-08", "share_billed": "0.93"},
+    "saas_invoices": [
+      {"meter": "AI coding assistant seats (42)", "monthly_usd": "798.00"},
+      {"meter": "AI meeting notes (team plan)", "monthly_usd": "240.00"}
+    ]
+  }
+}

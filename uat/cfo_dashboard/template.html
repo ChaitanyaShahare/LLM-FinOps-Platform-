@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM spend CFO dashboard</title>
+<meta name="claude:search" content="A CFO dashboard for LLM and AI spend across several model providers, computed from a 90-day UAT dataset with dummy data. It shows month-to-date spend against budget, a daily spend chart by provider, budgets by business unit and application, a savings register, unit economics, invoice reconciliation and attribution coverage. Also known as an AI FinOps or token cost management report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a month-end management pack for the CFO, dense and exact
+   IDEA the finance close pack: headline figure, the month's run, then the schedules behind it
+   PICTURE daily spend by provider as one stacked mass from September to today, events marked on it
+   COLOUR white ground, ink, signal green band behind the headline figure, five provider hues, status colours only for alerts
+   TYPE Space Grotesk for titles and figures, Inter for text and tables
+   LAYOUT laptop: green band with title, hero and figure row, then chart beside the cost layers; phone: stacked in that order */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e8f1ec);--mute:light-dark(#5a6068,#9db0a5);--rule:light-dark(#e7e9eb,#1c2c24);--base:light-dark(#c2c2c2,#3c4c43);--mist:light-dark(#eafaf2,#0c2016);--band:light-dark(#00a862,#0d4d30);--bandink:light-dark(#0b0b10,#eafaf2);--panel:light-dark(#f7f9f8,#0b1a12);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--s5:light-dark(#ee7fac,#e24d8b);--good:#0aac23;--warn:#fbb315;--serious:#f18a59;--crit:#dc3c3d;--goodtext:light-dark(#006c10,#53c556)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,.fig-n{font-family:"Space Grotesk",Inter,system-ui,sans-serif;letter-spacing:-.02em}
+h1{font-size:clamp(30px,4.2vw,48px);line-height:1.05;margin:6px 0 0;font-weight:600;text-wrap:balance;max-width:22ch}
+h2{font-size:28px;line-height:1.1;margin:0 0 6px;font-weight:600;text-wrap:balance}
+h3{font-size:17px;margin:0 0 8px;font-weight:600;letter-spacing:0}
+p{margin:0 0 10px;max-width:70ch}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.lead{background:var(--band);color:var(--bandink)}
+.lead .sub{font-size:15px;margin:0}
+.uat{display:inline-block;font-size:13px;border:1px solid currentColor;border-radius:4px;padding:1px 8px;margin-left:6px}
+.top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+.hero .fig-n{font-size:clamp(52px,8vw,88px);line-height:1;font-weight:600}
+.hero .cap{font-size:15px}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:28px;border-top:2px solid var(--bandink)}
+.figs>div{padding:12px 16px 4px 0}
+.figs .k{font-size:13px}
+.figs .v{font-family:"Space Grotesk",Inter,sans-serif;font-size:28px;font-weight:600;line-height:1.15;white-space:nowrap}
+.figs .d{font-size:13px}
+nav.scroll{display:flex;gap:4px 18px;flex-wrap:nowrap;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--rule);background:var(--bg);font-size:14px;white-space:nowrap}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:8px 0;min-height:44px;display:inline-flex;align-items:center}
+nav a:hover,nav a:focus-visible{text-decoration:underline}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.sec{border-bottom:1px solid var(--rule)}
+.sec>.wrap>p.note{color:var(--mute);font-size:14px}
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px 48px}
+.even{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 48px}
+.fig{position:relative;min-height:360px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:13px Inter,system-ui,sans-serif;fill:var(--mute)}
+svg text.lab{fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin:6px 0 8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.tip{position:absolute;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:8px 10px;font-size:13px;box-shadow:0 4px 14px rgb(0 0 0/.12);min-width:180px;display:none;z-index:3}
+.tip b{display:block;margin-bottom:4px}
+.tip div{display:flex;justify-content:space-between;gap:16px}
+.tip i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:500;color:var(--mute);border-bottom:1px solid var(--base);padding:6px 8px;vertical-align:bottom}
+td{border-bottom:1px solid var(--rule);padding:7px 8px;vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.muted{color:var(--mute)}
+.small{font-size:13px}
+.layer td{padding:6px 8px}
+.rows{display:grid;gap:14px}
+.row .lbl{display:flex;justify-content:space-between;gap:12px;font-size:14px;margin-bottom:4px}
+.row .lbl span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.track{position:relative;height:14px;background:var(--mist);border-radius:4px}
+.track .fc{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--s1) 32%,transparent);border-radius:4px}
+.track .mtd{position:absolute;inset:0 auto 0 0;background:var(--s1);border-radius:4px 0 0 4px}
+.track .bud{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.bar{height:12px;background:var(--s1);border-radius:0 4px 4px 0}
+.st{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.st svg{flex:none}
+.pill{display:inline-block;font-size:12px;line-height:1.6;padding:0 8px;border-radius:10px;background:var(--mist);white-space:nowrap}
+.pill.validated{background:color-mix(in srgb,var(--good) 22%,transparent)}
+.pill.rejected{background:transparent;border:1px solid var(--base);color:var(--mute)}
+.alerts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:0 32px}
+.alerts li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.alerts .imp{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.alerts .ty{font-size:13px;color:var(--mute)}
+.seg{display:flex;gap:2px;height:28px;margin:8px 0}
+.seg div{border-radius:4px;color:#fff;font-size:13px;font-weight:600;display:flex;align-items:center;padding-left:8px;white-space:nowrap;overflow:hidden}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:18px 20px}
+.big{font-family:"Space Grotesk",Inter,sans-serif;font-size:34px;font-weight:600;line-height:1.1}
+.gate{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin:12px 0 18px}
+.tl{list-style:none;margin:0;padding:0;font-size:14px}
+.tl li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;padding:7px 0;border-bottom:1px solid var(--rule)}
+.tl time{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.spark{display:block}
+details{margin-top:8px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500}
+pre{overflow-x:auto;background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:12px;font-size:13px}
+code{overflow-wrap:anywhere}
+footer{padding:24px max(5vw,16px) 40px;color:var(--mute);font-size:13px}
+@media(min-width:1100px){.figs{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:900px){.two,.even,.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.figs .v{font-size:24px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}.stack td:first-child{display:block;text-align:left;font-weight:500;padding-bottom:4px}.stack td:first-child::before{content:none}.fig{min-height:300px}}
+</style>
+</head>
+<body>
+<header class="band lead">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <p class="sub" id="org"></p>
+    <h1 id="headline">LLM spend this month</h1>
+   </div>
+   <div class="hero">
+    <div class="fig-n" id="hero"></div>
+    <div class="cap" id="hero-cap"></div>
+   </div>
+  </div>
+  <div class="figs" id="figs"></div>
+ </div>
+</header>
+<nav class="scroll" aria-label="Sections">
+ <a href="#spend">Spend</a><a href="#attention">Needs attention</a><a href="#budgets">Budgets</a><a href="#savings">Savings</a><a href="#units">Unit costs</a><a href="#models">Model mix</a><a href="#recon">Invoices</a><a href="#attribution">Attribution</a><a href="#engineering">Engineering</a><a href="#selfhosted">Self-hosted</a><a href="#audit">Audit trail</a>
+</nav>
+<main>
+<section class="band sec" id="spend">
+ <div class="wrap two">
+  <div>
+   <h2>Daily spend by provider since September</h2>
+   <p class="muted small">Effective cost per day after contract discounts, rated by the platform from gateway telemetry and provider usage reports.</p>
+   <div class="legend" id="legend"></div>
+   <div class="fig" id="daily"><svg id="daily-svg" role="img" aria-label="Stacked area chart of daily spend by provider"></svg><div class="tip" id="tip"></div></div>
+  </div>
+  <div>
+   <h3>Cost layers by month</h3>
+   <p class="muted small">List price, after negotiated contracts, and what the provider invoices say. Self-hosted cost is internal and is never invoiced; third-party SaaS seats sit outside the token ledger.</p>
+   <div class="scroll"><table class="layer" id="layers"></table></div>
+   <h3 style="margin-top:22px">Waste this month</h3>
+   <div class="rows" id="waste"></div>
+  </div>
+ </div>
+</section>
+<section class="band sec" id="attention">
+ <div class="wrap">
+  <h2 id="att-h">Needs attention</h2>
+  <p class="note">Raised by the platform's budget, anomaly, ownership and reconciliation checks, largest dollar impact first. Impact is the amount over budget, above baseline, unowned or unmatched.</p>
+  <ul class="alerts" id="alerts"></ul>
+ </div>
+</section>
+<section class="band sec" id="budgets">
+ <div class="wrap">
+  <h2 id="bud-h">Budgets</h2>
+  <div class="even">
+   <div>
+    <h3>Business units</h3>
+    <p class="muted small">Dark bar: spent to date. Light bar: forecast to month end at the current daily rate. Black tick: budget.</p>
+    <div class="rows" id="bu"></div>
+   </div>
+   <div>
+    <h3>Applications</h3>
+    <div class="scroll"><table class="stack" id="apps"></table></div>
+   </div>
+  </div>
+ </div>
+</section>
+<section class="band sec" id="savings">
+ <div class="wrap">
+  <h2 id="sav-h">Savings</h2>
+  <div class="two">
+   <div>
+    <h3>Register</h3>
+    <div class="scroll"><table class="stack" id="register"></table></div>
+   </div>
+   <div>
+    <h3>Pipeline, monthly run rate by stage</h3>
+    <div class="rows" id="pipeline"></div>
+    <p class="muted small" style="margin-top:14px">Detectors find opportunities in the last 14 days of traffic and price them from the tenant's own price books. Only validated savings, measured over a full month after the change, count as banked.</p>
+   </div>
+  </div>
+ </div>
+</section>
+<section class="band sec" id="units">
+ <div class="wrap">
+  <h2 id="unit-h">Cost per business outcome</h2>
+  <p class="note">Spend divided by the outcomes each application reports, by month. December is month to date.</p>
+  <div class="scroll"><table class="stack" id="unit"></table></div>
+ </div>
+</section>
+<section class="band sec" id="models">
+ <div class="wrap even">
+  <div>
+   <h2 id="mod-h">Model mix</h2>
+   <p class="note muted small">Share of this month's spend by model and route. Frontier models are the most capable and most expensive tier.</p>
+   <div class="rows" id="modelrows"></div>
+  </div>
+  <div>
+   <h3>What the spend bought this month</h3>
+   <div class="gate" id="volume"></div>
+   <h3>Coverage of the ledger</h3>
+   <p class="muted small" id="capture"></p>
+  </div>
+ </div>
+</section>
+<section class="band sec" id="recon">
+ <div class="wrap">
+  <h2 id="rec-h">Invoice reconciliation</h2>
+  <p class="note">Rated cost against provider invoices for each closed month. Chargeback to business units is enabled only when the last two closes are within 2%.</p>
+  <div class="gate" id="gate"></div>
+  <div class="even">
+   <div>
+    <h3>Lines that did not match</h3>
+    <div class="scroll"><table class="stack" id="reclines"></table></div>
+   </div>
+   <div>
+    <h3>Last 7 days against provider cost reports</h3>
+    <div class="scroll"><table class="stack" id="recdaily"></table></div>
+   </div>
+  </div>
+ </div>
+</section>
+<section class="band sec" id="attribution">
+ <div class="wrap even">
+  <div>
+   <h2 id="attr-h">Attribution</h2>
+   <p class="note muted small">How each dollar this month was tied to an owner.</p>
+   <div class="seg" id="seg" role="img"></div>
+   <div class="legend" id="seglegend"></div>
+   <div class="scroll"><table id="unalloc"></table></div>
+  </div>
+  <div>
+   <h3>Coverage by month</h3>
+   <div class="rows" id="covtrend"></div>
+  </div>
+ </div>
+</section>
+<section class="band sec" id="engineering">
+ <div class="wrap">
+  <h2>Engineering health this month</h2>
+  <p class="note">Latency, caching and waste per application, so finance and engineering read the same numbers.</p>
+  <div class="scroll"><table class="stack" id="eng"></table></div>
+ </div>
+</section>
+<section class="band sec" id="selfhosted">
+ <div class="wrap even">
+  <div>
+   <h2 id="sh-h">Self-hosted cluster</h2>
+   <p id="sh-p"></p>
+  </div>
+  <div class="gate" id="sh"></div>
+ </div>
+</section>
+<section class="band sec" id="audit">
+ <div class="wrap even">
+  <div>
+   <h2>Audit trail</h2>
+   <ul class="tl" id="timeline"></ul>
+  </div>
+  <div>
+   <h3>Data quality</h3>
+   <div class="scroll"><table id="dq"></table></div>
+   <details>
+    <summary>How these figures were produced</summary>
+    <p class="small">Every figure on this page is computed by the platform's own metering, rating, allocation, detector and reconciliation engines from a deterministic UAT dataset. Regenerate it with:</p>
+    <pre><code>python uat/cfo_dashboard/build_dashboard.py</code></pre>
+    <p class="small" id="prov"></p>
+   </details>
+  </div>
+ </div>
+</section>
+</main>
+<footer><span id="foot"></span></footer>
+<script>
+{
+const D = /*__DASHBOARD_DATA__*/null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const money = (v, dp) => { if (v == null) return '–'; const d = dp ?? (Math.abs(v) >= 100 ? 0 : 2); return (v < 0 ? '−$' : '$') + Math.abs(v).toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d}); };
+const pct = (v, dp = 1) => v == null ? '–' : v.toFixed(dp) + '%';
+const num = v => Math.round(v).toLocaleString('en-US');
+const compact = v => v >= 1e9 ? (v / 1e9).toFixed(2) + 'B' : v >= 1e6 ? (v / 1e6).toFixed(0) + 'M' : v >= 1e4 ? (v / 1e3).toFixed(0) + 'K' : num(v);
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const pd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const monthName = s => { const [y, m] = s.split('-').map(Number); return MON[m - 1] + ' ' + y; };
+const dayName = s => { const d = pd(s); return d.getDate() + ' ' + MON[d.getMonth()]; };
+const SCOL = ['var(--s1)','var(--s2)','var(--s3)','var(--s4)','var(--s5)'];
+const ICON = {warning: ['var(--warn)', 'M8 1.5 15 14.5H1z', 'Warning'], critical: ['var(--crit)', 'M8 1.5 15 14.5H1z', 'Critical'], good: ['var(--good)', 'M2 8.5 6.5 13 14 3.5', 'Passed']};
+const status = (kind, label) => { const [c, p, l] = ICON[kind]; const glyph = kind === 'good' ? `<path d="${p}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>` : `<path d="${p}" fill="${c}"/><path d="M8 6v4M8 12v.5" stroke="#0b0b10" stroke-width="1.8" stroke-linecap="round"/>`; return `<span class="st"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">${glyph}</svg>${esc(label ?? l)}</span>`; };
+
+if (!D) { $('headline').textContent = 'No dashboard data: run uat/cfo_dashboard/build_dashboard.py'; }
+else {
+const M = D.meta, K = D.kpis;
+const provs = M.providers;
+const PCOL = Object.fromEntries(provs.map((p, i) => [p, SCOL[i % SCOL.length]]));
+const asOf = pd(M.as_of);
+
+// Header
+$('org').innerHTML = `${esc(M.org)} <span class="uat">UAT dummy data</span>`;
+const over = K.forecast_month_end - K.budget;
+const FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+$('headline').textContent = `${FULL[Number(M.month.slice(5, 7)) - 1]} is on course for ${money(K.forecast_month_end)}, ${pct(K.forecast_vs_budget_pct, 0)} of the ${money(K.budget)} budget`;
+$('hero').textContent = money(K.mtd_effective);
+$('hero-cap').textContent = `spent from 1 to ${asOf.getDate()} ${MON[asOf.getMonth()]}, day ${K.days_elapsed} of ${K.days_in_month}`;
+const figs = [
+ ['Forecast at month end', money(K.forecast_month_end), over > 0 ? `${money(over)} over budget` : `${money(-over)} under budget`],
+ [`${monthName(M.prev_month)} rated cost`, money(K.prev_month_effective), `Invoiced ${money(K.prev_month_billed)} plus ${money(K.prev_month_saas)} SaaS seats`],
+ ['Savings pipeline', money(K.pipeline_open_monthly) + '/mo', `${money(K.pipeline_validated_monthly)}/mo validated and banked`],
+ ['Spend with an owner', pct(K.attribution_coverage_pct), `${money(K.unallocated_mtd)} unowned this month`],
+ ['Invoice variance, last close', pct(K.variance_last_close_pct, 2), K.chargeback_gate_passed ? 'Chargeback enabled' : 'Chargeback on hold'],
+ ['Contract discount', pct(K.effective_discount_pct), `List price would be ${money(K.mtd_list)} this month`],
+];
+$('figs').innerHTML = figs.map(f => `<div><div class="k">${esc(f[0])}</div><div class="v">${esc(f[1])}</div><div class="d">${esc(f[2])}</div></div>`).join('');
+
+// Daily chart
+$('legend').innerHTML = provs.map(p => `<span><i style="background:${PCOL[p]}"></i>${esc(p)}</span>`).join('');
+const days = D.daily;
+const svg = $('daily-svg'), tip = $('tip'), fig = $('daily');
+const marks = [['2026-10-15', 'Contract re-rate'], ['2026-11-18', 'Ops agent runaway']].filter(m => days.some(d => d.day === m[0]));
+const drawDaily = () => {
+ const W = svg.clientWidth, H = svg.clientHeight; if (!W || !H) return;
+ const L = 48, R = 8, T = 30, B = 26, iw = W - L - R, ih = H - T - B;
+ const max = Math.max(...days.map(d => d.total));
+ const step = [10, 20, 25, 50, 100, 200, 250, 500].find(s => max / s <= 5) || 1000;
+ const top = Math.ceil(max / step) * step;
+ const x = i => L + (days.length === 1 ? 0 : i * iw / (days.length - 1));
+ const y = v => T + ih - v / top * ih;
+ let out = '';
+ for (let v = 0; v <= top; v += step) out += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="${v ? 'var(--rule)' : 'var(--base)'}"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">$${v}</text>`;
+ days.forEach((d, i) => { if (d.day.endsWith('-01')) out += `<line x1="${x(i)}" x2="${x(i)}" y1="${T + ih}" y2="${T + ih + 5}" stroke="var(--base)"/><text x="${x(i) + 4}" y="${H - 6}">${MON[pd(d.day).getMonth()]}</text>`; });
+ const base = days.map(() => 0);
+ provs.forEach(p => {
+  const lo = base.slice(); days.forEach((d, i) => { base[i] += d[p] || 0; });
+  const up = days.map((d, i) => `${x(i).toFixed(1)},${y(base[i]).toFixed(1)}`);
+  const dn = days.map((d, i) => `${x(i).toFixed(1)},${y(lo[i]).toFixed(1)}`).reverse();
+  out += `<polygon points="${up.join(' ')} ${dn.join(' ')}" fill="${PCOL[p]}"/><polyline points="${up.join(' ')}" fill="none" stroke="var(--bg)" stroke-width="1.5"/>`;
+ });
+ marks.forEach(([day, label], k) => {
+  const i = days.findIndex(d => d.day === day); const xx = x(i);
+  const anchor = xx > W * 0.5 ? 'end' : 'start';
+  out += `<line x1="${xx}" x2="${xx}" y1="${T - 14}" y2="${T + ih}" stroke="var(--ink)" stroke-width="1"/>`;
+  if (W >= 420) out += `<text class="lab" x="${xx + (anchor === 'end' ? -6 : 6)}" y="${T - 16 + 14 * k}" text-anchor="${anchor}">${esc(label)}</text>`;
+ });
+ out += `<line id="xh" x1="0" x2="0" y1="${T}" y2="${T + ih}" stroke="var(--ink)" stroke-width="1" visibility="hidden"/><rect x="${L}" y="${T}" width="${iw}" height="${ih}" fill="transparent" id="hit"/>`;
+ svg.innerHTML = out;
+ const hit = svg.querySelector('#hit'), xh = svg.querySelector('#xh');
+ const show = ev => {
+  const r = svg.getBoundingClientRect(); const px = ev.clientX - r.left;
+  const i = Math.max(0, Math.min(days.length - 1, Math.round((px - L) / iw * (days.length - 1)))); const d = days[i];
+  xh.setAttribute('x1', x(i)); xh.setAttribute('x2', x(i)); xh.setAttribute('visibility', 'visible');
+  tip.innerHTML = `<b>${esc(dayName(d.day))} ${pd(d.day).getFullYear()}</b>` + provs.slice().reverse().map(p => `<div><span><i style="background:${PCOL[p]}"></i>${esc(p)}</span><span>${money(d[p] || 0, 2)}</span></div>`).join('') + `<div style="border-top:1px solid var(--rule);margin-top:4px;padding-top:4px"><span>Total</span><span>${money(d.total, 2)}</span></div>`;
+  tip.style.display = 'block'; const tw = tip.offsetWidth;
+  tip.style.left = Math.max(0, Math.min(W - tw, x(i) + (x(i) > W / 2 ? -tw - 12 : 12))) + 'px'; tip.style.top = (T + 4) + 'px';
+ };
+ hit.addEventListener('pointermove', show); hit.addEventListener('pointerdown', show);
+ hit.addEventListener('pointerleave', () => { tip.style.display = 'none'; xh.setAttribute('visibility', 'hidden'); });
+};
+const roDaily = new ResizeObserver(drawDaily); roDaily.observe(svg);
+
+// Cost layers
+$('layers').innerHTML = `<thead><tr><th>Month</th><th class="n">List</th><th class="n">Effective</th><th class="n">Invoiced</th><th class="n">SaaS</th></tr></thead><tbody>` +
+ D.monthly.map(m => `<tr><td>${esc(monthName(m.month))}${m.closed ? '' : ' <span class="muted small">to date</span>'}</td><td class="n">${money(m.list)}</td><td class="n">${money(m.effective)}</td><td class="n">${m.billed == null ? '<span class="muted">open</span>' : money(m.billed)}</td><td class="n">${m.saas == null ? '–' : money(m.saas)}</td></tr>`).join('') + '</tbody>';
+const wmax = Math.max(...Object.values(D.waste_mtd), 1);
+$('waste').innerHTML = Object.entries(D.waste_mtd).map(([k, v]) => `<div class="row"><div class="lbl"><span>${esc(k)}</span><span>${money(v, 2)}</span></div><div class="bar" style="width:${(v / wmax * 100).toFixed(1)}%"></div></div>`).join('') + `<p class="muted small">${money(K.waste_mtd, 2)} in all, ${pct(K.waste_ratio_pct)} of spend. Prompt caching saved ${money(K.cache_saving_mtd)} over the same days.</p>`;
+
+// Alerts
+const TYPE = {forecast_to_breach: 'Forecast over budget', daily_anomaly: 'Daily spike', ungoverned_spend: 'Spend with no owner', reconciliation_variance: 'Invoice mismatch', budget_threshold: 'Budget threshold', budget_exceeded: 'Budget exceeded'};
+const al = D.alerts.slice().sort((a, b) => b.impact - a.impact);
+const APPN = Object.fromEntries(D.apps.map(a => [a.app_id, a.name]));
+const human = m => m.replace(/application:([\w-]+)/g, (_, id) => APPN[id] || id).replace(/^tenant\b/, 'Total spend').replace(/(\d{4})-(\d{2})-(\d{2})/g, (_, y, mo, d) => Number(d) + ' ' + MON[Number(mo) - 1]).replace(/\b(\d{4})-(\d{2})\b/g, (_, y, mo) => MON[Number(mo) - 1] + ' ' + y);
+const scopeName = sc => sc.startsWith('application:') ? (APPN[sc.slice(12)] || sc.slice(12)) : sc === 'tenant' ? 'Whole organisation' : sc;
+$('att-h').textContent = `${al.length} items need attention`;
+$('alerts').innerHTML = al.map(a => `<li><span>${status(a.severity === 'critical' ? 'critical' : 'warning', '')}</span><span><span class="ty">${esc(TYPE[a.type] || a.type)}: ${esc(scopeName(a.scope))}. Owner ${esc(a.owner)}</span><br>${esc(human(a.message))}</span><span class="imp">${money(a.impact)}</span></li>`).join('');
+
+// Budgets
+const overBu = D.bu.filter(b => b.forecast > b.budget);
+$('bud-h').textContent = overBu.length ? `${overBu.map(b => b.name).join(' and ')} ${overBu.length > 1 ? 'are' : 'is'} forecast to exceed budget` : 'Every business unit is forecast within budget';
+$('bu').innerHTML = D.bu.map(b => {
+ const sc = Math.max(b.forecast, b.budget) * 1.08; const o = b.forecast - b.budget;
+ return `<div class="row" title="${esc(b.teams.map(t => t.name + ': ' + money(t.mtd)).join(', '))}"><div class="lbl"><span>${esc(b.name)}</span><span>${money(b.mtd)} spent, ${money(b.forecast)} forecast of ${money(b.budget)}</span></div><div class="track"><div class="fc" style="width:${(b.forecast / sc * 100).toFixed(1)}%"></div><div class="mtd" style="width:${(b.mtd / sc * 100).toFixed(1)}%"></div><div class="bud" style="left:${(b.budget / sc * 100).toFixed(1)}%"></div></div><div class="small" style="margin-top:4px">${o > 0 ? status('warning', 'Forecast ' + money(o) + ' over budget') : '<span class="muted">' + money(-o) + ' headroom at forecast</span>'}</div></div>`;
+}).join('');
+const spark = (vals, w = 72, h = 22) => { const mx = Math.max(...vals), mn = Math.min(...vals); const pts = vals.map((v, i) => `${(2 + i * (w - 4) / (vals.length - 1)).toFixed(1)},${(h - 3 - (mx === mn ? 0.5 : (v - mn) / (mx - mn)) * (h - 6)).toFixed(1)}`); const last = pts[pts.length - 1].split(','); return `<svg class="spark" width="${w}" height="${h}" aria-hidden="true"><polyline points="${pts.join(' ')}" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${last[0]}" cy="${last[1]}" r="3" fill="var(--s1)"/></svg>`; };
+$('apps').innerHTML = `<thead><tr><th>Application</th><th>Sep to Dec</th><th class="n">Spent</th><th class="n">Forecast</th><th class="n">Budget</th></tr></thead><tbody>` + D.apps.map(a => {
+ const tr = a.trend.slice(0, -1).concat([a.forecast]);
+ const flag = a.budget && a.forecast > a.budget ? status('warning', money(a.budget)) : (a.budget ? money(a.budget) : '<span class="muted">none</span>');
+ return `<tr><td>${esc(a.name)}<br><span class="muted small">${esc(a.team)}, ${a.capture === 'gateway' ? 'gateway' : 'provider usage report'}</span></td><td>${spark(tr)}</td><td class="n">${money(a.mtd)}</td><td class="n">${money(a.forecast)}</td><td class="n">${flag}</td></tr>`;
+}).join('') + '</tbody>';
+
+// Savings
+const S = D.savings, ORDER = ['validated','realised','in_progress','approved','estimated','identified','rejected'];
+const LABEL = {identified: 'Identified', estimated: 'Estimated', approved: 'Approved', in_progress: 'In progress', realised: 'Realised', validated: 'Validated', rejected: 'Rejected'};
+$('sav-h').textContent = `${money(K.pipeline_open_monthly)} a month of savings in the pipeline, ${money(K.pipeline_validated_monthly)} already banked`;
+const rows = S.rows.slice().sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status) || b.monthly - a.monthly);
+$('register').innerHTML = `<thead><tr><th>Lever</th><th>Opportunity</th><th class="n">Per month</th><th>Confidence</th><th>Status</th></tr></thead><tbody>` + rows.map(r => `<tr><td>${esc(r.lever_id)}</td><td><span>${esc(r.title)}<br><span class="muted small">${esc(r.app)}${r.rejection_reason ? '. Rejected: ' + esc(r.rejection_reason) : ''}</span></span></td><td class="n">${money(r.monthly)}</td><td>${esc(r.confidence)}</td><td><span class="pill ${esc(r.status)}">${esc(LABEL[r.status] || r.status)}</span></td></tr>`).join('') + '</tbody>';
+const stages = ['identified','estimated','approved','in_progress','realised','validated'];
+const pmax = Math.max(...stages.map(s => S.pipeline[s] || 0), 1);
+$('pipeline').innerHTML = stages.map(s => `<div class="row"><div class="lbl"><span>${LABEL[s]}</span><span>${money(S.pipeline[s] || 0)}</span></div><div class="bar" style="width:${((S.pipeline[s] || 0) / pmax * 100).toFixed(1)}%;${s === 'validated' ? 'background:var(--good)' : ''}"></div></div>`).join('') + `<p class="muted small">Rejected: ${money(S.pipeline.rejected || 0)}/mo, with the reason kept on record.</p>`;
+
+// Unit economics
+const U = D.unit_economics;
+const best = U.rows.map(r => ({r, ch: r.cost_per_unit[0] ? (r.cost_per_unit[r.cost_per_unit.length - 1] / r.cost_per_unit[0] - 1) * 100 : 0})).sort((a, b) => a.ch - b.ch)[0];
+$('unit-h').textContent = best && best.ch < -10 ? `${best.r.app} now costs ${pct(-best.ch, 0)} less per ${best.r.unit} than in September` : 'Cost per business outcome';
+const ucost = v => v == null ? '–' : (v >= 1 ? money(v, 2) : '$' + v.toFixed(4));
+$('unit').innerHTML = `<thead><tr><th>Outcome</th><th class="n">Units this month</th>${U.months.map(m => `<th class="n">${esc(monthName(m).split(' ')[0])}</th>`).join('')}<th class="n">Since Sep</th></tr></thead><tbody>` + U.rows.map(r => {
+ const c = r.cost_per_unit, ch = c[0] ? (c[c.length - 1] / c[0] - 1) * 100 : null;
+ return `<tr><td>${esc(r.use_case)}<br><span class="muted small">${esc(r.app)}, per ${esc(r.unit)}</span></td><td class="n">${num(r.units_mtd)}</td>${c.map(v => `<td class="n">${ucost(v)}</td>`).join('')}<td class="n">${ch == null ? '–' : (ch > 0 ? '+' : ch < 0 ? '−' : '') + Math.abs(ch).toFixed(0) + '%'}</td></tr>`;
+}).join('') + '</tbody>';
+
+// Model mix
+$('mod-h').textContent = `Frontier models take ${pct(K.frontier_share_pct, 0)} of spend`;
+const mmax = Math.max(...D.models.map(m => m.mtd), 1);
+$('modelrows').innerHTML = D.models.map(m => `<div class="row"><div class="lbl"><span>${esc(m.model)} <span class="muted small">${esc(m.provider)}, ${esc(m.class)}</span></span><span>${money(m.mtd)} (${pct(m.share_pct)})</span></div><div class="bar" style="width:${(m.mtd / mmax * 100).toFixed(1)}%;background:${PCOL[m.provider] || 'var(--s1)'}"></div></div>`).join('');
+const monthCur = D.monthly[D.monthly.length - 1];
+$('volume').innerHTML = [['Model calls', num(K.calls_mtd)], ['Tokens', compact(K.tokens_mtd)], ['Average per 1M tokens', money(K.mtd_effective / K.tokens_mtd * 1e6, 2)], ['Gateway overhead p99', K.gateway_overhead_p99_ms + ' ms']].map(c => `<div class="card"><div class="small muted">${esc(c[0])}</div><div class="big">${esc(c[1])}</div></div>`).join('');
+$('capture').textContent = `${money(monthCur.gateway)} of this month's spend was captured live through the gateway and ${money(monthCur.connector)} through provider usage reports, which need no change to the applications. ${provs.length} providers are covered.`;
+
+// Reconciliation
+const V = K.variances;
+$('rec-h').textContent = K.chargeback_gate_passed ? `Invoices reconcile within ${pct(Math.max(...V.slice(-2).map(v => v.pct)), 1)} for the last two closes` : 'Invoice variance is above the 2% gate';
+$('gate').innerHTML = V.map(v => `<div class="card"><div class="small muted">${esc(monthName(v.month))} close</div><div class="big">${pct(v.pct, 2)}</div><div class="small">${v.pct <= 2 ? status('good', 'Within 2%') : status('warning', 'Above 2%')}</div></div>`).join('') + `<div class="card"><div class="small muted">Chargeback</div><div class="big">${K.chargeback_gate_passed ? 'Enabled' : 'On hold'}</div><div class="small">${K.chargeback_gate_passed ? status('good', 'Gate passed') : status('warning', 'Gate failed')}</div></div>`;
+const CAUSE = {matched: 'Matched', bypass_traffic: 'Traffic that bypassed the gateway', not_routed: 'Not routed through the platform', unpriced_sku: 'Unpriced SKU', timing_lag: 'Timing lag', credits_or_tax: 'Credits or tax'};
+const bad = D.reconciliation.monthly.filter(r => r.cause !== 'matched' && r.cause !== 'not_routed');
+const saasTot = D.reconciliation.saas_lines.reduce((t, l) => t + l.amount, 0);
+$('reclines').innerHTML = `<thead><tr><th>Month and line</th><th class="n">Rated</th><th class="n">Invoiced</th><th>Cause</th></tr></thead><tbody>` + bad.map(r => `<tr><td>${esc(monthName(r.month))}<br><span class="muted small">${esc(r.account)}, ${esc(r.meter)}</span></td><td class="n">${money(r.rated, 2)}</td><td class="n">${money(r.billed, 2)}</td><td>${esc(CAUSE[r.cause] || r.cause)}</td></tr>`).join('') + `<tr><td colspan="4" class="muted small">Every month: third-party SaaS invoices (${esc(D.reconciliation.saas_lines.map(l => l.meter).join(', '))}, ${money(saasTot)} a month) are booked as not routed through the platform and kept out of the variance.</td></tr></tbody>`;
+const dmap = {};
+D.reconciliation.daily.forEach(r => { const k = r.day; dmap[k] = dmap[k] || {rated: 0, billed: 0, causes: new Set()}; dmap[k].rated += r.rated; dmap[k].billed += r.billed; if (r.cause !== 'matched') dmap[k].causes.add(CAUSE[r.cause] || r.cause); });
+$('recdaily').innerHTML = `<thead><tr><th>Day</th><th class="n">Rated</th><th class="n">Provider report</th><th>Result</th></tr></thead><tbody>` + Object.keys(dmap).sort().map(k => { const r = dmap[k]; return `<tr><td>${esc(dayName(k))}</td><td class="n">${money(r.rated, 2)}</td><td class="n">${money(r.billed, 2)}</td><td>${r.causes.size ? status('warning', [...r.causes].join(', ')) : status('good', 'Matched')}</td></tr>`; }).join('') + '</tbody>';
+
+// Attribution
+const METH = {direct_virtual_key: 'Gateway key per application', provider_key_workspace: 'Provider key or project mapping', cloud_resource: 'Cloud resource tags', service_principal: 'Service principal', pct_split: 'Agreed percentage split', unallocated_pool: 'Unallocated'};
+const MCOL = {direct_virtual_key: 'var(--s1)', provider_key_workspace: 'var(--s3)', unallocated_pool: 'var(--serious)'};
+const mt = Object.entries(D.attribution.methods_mtd).sort((a, b) => (a[0] === 'unallocated_pool') - (b[0] === 'unallocated_pool') || b[1] - a[1]);
+const mtot = mt.reduce((s, e) => s + e[1], 0) || 1;
+$('attr-h').textContent = `${pct(K.attribution_coverage_pct)} of this month's spend has an owner`;
+$('seg').setAttribute('aria-label', mt.map(([k, v]) => `${METH[k] || k} ${money(v)}`).join(', '));
+$('seg').innerHTML = mt.map(([k, v]) => { const w = v / mtot * 100; return `<div style="flex:${w.toFixed(2)} 1 0;background:${MCOL[k] || 'var(--s4)'}" title="${esc((METH[k] || k) + ': ' + money(v))}">${w >= 14 ? pct(w, 0) : ''}</div>`; }).join('');
+$('seglegend').innerHTML = mt.map(([k, v]) => `<span><i style="background:${MCOL[k] || 'var(--s4)'}"></i>${esc(METH[k] || k)} ${money(v)}</span>`).join('');
+$('unalloc').innerHTML = `<thead><tr><th>Unowned provider key</th><th class="n">This month</th></tr></thead><tbody>` + (D.attribution.unallocated_keys.length ? D.attribution.unallocated_keys.map(u => `<tr><td>${esc(u.key)}</td><td class="n">${money(u.mtd, 2)}</td></tr>`).join('') : '<tr><td colspan="2" class="muted">None</td></tr>') + '</tbody>';
+$('covtrend').innerHTML = D.attribution.coverage_trend.map((c, i) => `<div class="row"><div class="lbl"><span>${esc(monthName(D.monthly[i].month))}</span><span>${pct(c)}</span></div><div class="track"><div class="mtd" style="width:${c}%;border-radius:4px"></div><div class="bud" style="left:95%" title="95% target"></div></div></div>`).join('') + '<p class="muted small">Black tick: 95% coverage target.</p>';
+
+// Engineering
+$('eng').innerHTML = `<thead><tr><th>Application</th><th class="n">Calls</th><th class="n">Per call</th><th class="n">p50</th><th class="n">p95</th><th class="n">Cache hits</th><th class="n">Cache saved</th><th class="n">Waste</th></tr></thead><tbody>` + D.engineering.map(e => `<tr><td>${esc(e.app)}<br><span class="muted small">${esc(e.model)}</span></td><td class="n">${num(e.calls)}</td><td class="n">${ucost(e.cost_per_call)}</td><td class="n">${(e.p50_ms / 1000).toFixed(1)} s</td><td class="n">${(e.p95_ms / 1000).toFixed(1)} s</td><td class="n">${pct(e.cache_hit_pct, 0)}</td><td class="n">${money(e.cache_saving)}</td><td class="n">${money(e.waste, 2)}</td></tr>`).join('') + '</tbody>';
+
+// Self-hosted
+const SH = D.self_hosted;
+if (SH) {
+ const mult = SH.api_alternative_30d ? SH.rated_30d / SH.api_alternative_30d : null;
+ $('sh-h').textContent = mult && mult > 2 ? `The self-hosted cluster costs ${mult.toFixed(0)} times its API alternative` : 'Self-hosted cluster';
+ $('sh-p').textContent = `The vLLM cluster costs ${money(SH.infra_monthly)} a month in infrastructure, planned for ${compact(SH.planned_tokens)} tokens, so internal chargeback uses ${money(SH.effective_rate_per_1m, 2)} per million tokens. It served ${compact(SH.tokens_30d)} tokens in the last 30 days (${pct(SH.utilisation_pct, 0)} of plan). The same traffic on ${SH.api_alternative_model} would cost about ${money(SH.api_alternative_30d)}; output quality is not compared here.`;
+ $('sh').innerHTML = [['Infrastructure per month', money(SH.infra_monthly)], ['Utilisation of plan', pct(SH.utilisation_pct, 0)], ['Charged back, 30 days', money(SH.rated_30d)], ['API alternative, 30 days', money(SH.api_alternative_30d)]].map(c => `<div class="card"><div class="small muted">${esc(c[0])}</div><div class="big">${esc(c[1])}</div></div>`).join('');
+}
+
+// Audit and data quality
+const tlDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s) ? dayName(s) : (s.endsWith('-close') ? monthName(s.slice(0, 7)) + ' close' : s);
+const tlKey = s => s.endsWith('-close') ? s.slice(0, 7) + '-32' : s;
+$('timeline').innerHTML = D.timeline.slice().sort((a, b) => tlKey(a.date) < tlKey(b.date) ? -1 : 1).map(t => `<li><time>${esc(tlDate(t.date))}</time><span>${esc(t.event)}</span></li>`).join('');
+const R = D.restatement, Q = D.data_quality;
+$('dq').innerHTML = '<tbody>' + [
+ ['Events in the ledger', num(M.ledger_events)],
+ ['Provider usage buckets ingested', num(M.connector_buckets)],
+ ['Events without an application tag', num(Q.untagged_events)],
+ ['Events with no price', num(Q.unpriced_events)],
+ ['Usage re-pulled with no new rows (idempotent)', Q.replay_new_events === 0 ? 'Yes' : num(Q.replay_new_events) + ' new'],
+ R ? [`Re-rated after the contract (${R.period})`, `${num(R.events)} events, ${money(R.delta, 2)}`] : null,
+].filter(Boolean).map(r => `<tr><td>${esc(r[0])}</td><td class="n">${esc(r[1])}</td></tr>`).join('') + '</tbody>';
+$('prov').textContent = `Dataset fingerprint ${M.dataset_sha256.slice(0, 16)}, tenant ${M.tenant_id}, ${M.currency}, period ${dayName(M.period_start)} ${pd(M.period_start).getFullYear()} to ${dayName(M.as_of)} ${asOf.getFullYear()}.`;
+for (const t of document.querySelectorAll('table.stack')) { const heads = [...t.querySelectorAll('thead th')].map(h => h.textContent); for (const r of t.querySelectorAll('tbody tr')) [...r.cells].forEach((c, i) => { if (c.colSpan === 1) c.dataset.l = heads[i] || ''; }); }
+$('foot').textContent = `UAT dummy data for ${M.org}. Computed by the open-source LLM spend platform on ${M.generated_at.slice(0, 10)}. Figures in ${M.currency}.`;
+}
+}
+</script>
+</body>
+</html>

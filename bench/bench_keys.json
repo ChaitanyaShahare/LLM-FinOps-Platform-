@@ -1,0 +1,18 @@
+{
+  "_comment": "Benchmark credential only (raw key: vk-bench-key). Never use outside benchmarks.",
+  "keys": [
+    {
+      "key_sha256": "7043c526517d259d02bebeac552ae4d4708b37e134f06b9b2651b9e709c34e12",
+      "credential_id": "cred-bench",
+      "tenant_id": "org-default",
+      "app_id": "bench",
+      "environment": "prod",
+      "status": "active",
+      "default_use_case_id": "uc-bench",
+      "allowed_models": [],
+      "home_region": "ap-south-1",
+      "allowed_regions": ["ap-south-1"],
+      "spend_limit_usd": 1000000.0
+    }
+  ]
+}

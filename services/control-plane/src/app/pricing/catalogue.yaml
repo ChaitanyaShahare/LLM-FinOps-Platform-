@@ -1,0 +1,70 @@
+# Public list-price catalogue (USD per 1M tokens).
+#
+# Used to rate usage when a tenant has no approved price book of its own for a
+# provider and platform. A tenant price book (contracted rates) always wins over
+# the catalogue for that provider and platform. Catalogue rates are list prices,
+# so contracted cost equals list cost until a tenant price book is added.
+#
+# Every block records where its prices came from and when they were checked.
+# CI validates this file (tests/test_price_catalogue.py). To change a price, add a
+# new catalogue_version rather than editing history, and open a pull request with
+# the source link.
+#
+# Not representable here, so not included: prompt-length tiers (e.g. Haiku 5.5 above
+# 100k tokens, OpenAI above 272k), fast/priority modes, regional uplifts.
+# Usage in those modes is rated at the standard rate below; add a tenant price book
+# if that matters for you.
+
+catalogue_version: "2026-12-10"
+currency: USD
+
+blocks:
+  - provider: anthropic
+    platform: anthropic_direct
+    source_url: https://platform.claude.com/docs/en/about-claude/pricing
+    verified_on: "2026-12-10"
+    models:
+      claude-fable-5-2:
+        standard: {input_uncached: "8", input_cache_read: "0.20", input_cache_write_5m: "10", input_cache_write_1h: "16", output: "40"}
+        batch: {input_uncached: "4", output: "20"}
+      claude-opus-5-5:
+        standard: {input_uncached: "4", input_cache_read: "0.20", input_cache_write_5m: "5", input_cache_write_1h: "8", output: "20"}
+        batch: {input_uncached: "2", output: "10"}
+      claude-sonnet-5-5:
+        standard: {input_uncached: "2", input_cache_read: "0.10", input_cache_write_5m: "2.50", input_cache_write_1h: "4", output: "10"}
+        batch: {input_uncached: "1", output: "5"}
+      claude-haiku-5-5:
+        # Prompts up to 100k tokens. Longer prompts cost 5x; not modelled here.
+        standard: {input_uncached: "0.10", input_cache_read: "0.01", input_cache_write_5m: "0.125", input_cache_write_1h: "0.20", output: "0.50"}
+        batch: {input_uncached: "0.05", output: "0.25"}
+
+  - provider: openai
+    platform: openai_direct
+    source_url: https://developers.openai.com/api/docs/pricing
+    verified_on: "2026-12-10"
+    # Short-context prices (input up to 272k tokens).
+    models:
+      gpt-6.2-astra:
+        standard: {input_uncached: "8", input_cache_read: "0.40", output: "40"}
+        batch: {input_uncached: "4", output: "20"}
+      gpt-6.2-sol:
+        standard: {input_uncached: "2", input_cache_read: "0.10", output: "10"}
+        batch: {input_uncached: "1", output: "5"}
+      gpt-6-luna:
+        standard: {input_uncached: "0.10", input_cache_read: "0.01", output: "0.50"}
+        batch: {input_uncached: "0.05", output: "0.25"}
+      gpt-5.5:
+        standard: {input_uncached: "5", input_cache_read: "0.50", output: "30"}
+        batch: {input_uncached: "2.50", output: "15"}
+      gpt-5.4:
+        standard: {input_uncached: "2.50", input_cache_read: "0.25", output: "15"}
+        batch: {input_uncached: "1.25", output: "7.50"}
+      gpt-4o:
+        standard: {input_uncached: "2.50", input_cache_read: "1.25", output: "10"}
+        batch: {input_uncached: "1.25", output: "5"}
+      gpt-4o-mini:
+        standard: {input_uncached: "0.15", input_cache_read: "0.075", output: "0.60"}
+        batch: {input_uncached: "0.075", output: "0.30"}
+      o3:
+        standard: {input_uncached: "2", input_cache_read: "0.50", output: "8"}
+        batch: {input_uncached: "1", output: "4"}

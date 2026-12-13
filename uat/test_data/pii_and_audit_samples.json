@@ -1,0 +1,21 @@
+{
+  "pii_samples": [
+    {
+      "id": "kyc-sample-1",
+      "text": "Customer Priya Nair, PAN ZYXWV9876A, Aadhaar 3456 7890 1234, IFSC ICIC0004321, email priya.synthetic@bank-uat.example, phone +91 9123456789, product SurakshaSavings. Repeat PAN: ZYXWV9876A.",
+      "custom_terms": ["SurakshaSavings"]
+    },
+    {
+      "id": "card-sample-2",
+      "text": "Duplicate debit on card 4111 1111 1111 1111; reference number 4111 1111 1111 1112 is not a card.",
+      "custom_terms": []
+    }
+  ],
+  "audit_events": [
+    {"actor": "user:alice@bank-uat.example", "action": "tenant.settings", "resource_type": "tenant", "resource_id": "tenant-bfsi-uat", "details": {"require_approval": true}},
+    {"actor": "user:bob@bank-uat.example", "action": "price_book.publish", "resource_type": "price_book", "resource_id": "pb-anth-main@2", "details": {"rates": 5}},
+    {"actor": "user:carol@bank-uat.example", "action": "credential.create", "resource_type": "credential", "resource_id": "cred-sup-prod", "details": {"env": "prod"}},
+    {"actor": "user:bob@bank-uat.example", "action": "budget.save", "resource_type": "budget", "resource_id": "b-tenant", "details": {"amount": "7500"}},
+    {"actor": "user:auditor@bank-uat.example", "action": "audit.evidence_export", "resource_type": "tenant", "resource_id": "tenant-bfsi-uat", "details": {"days": 30}}
+  ]
+}

@@ -1,0 +1,92 @@
+{{- if .Values.bifrost.enabled }}
+{{- $name := printf "%s-bifrost" (include "llmfo.fullname" .) }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "llmfo.labels" . | nindent 4 }}
+data:
+  config.json: |
+    {{- toJson .Values.bifrost.config | nindent 4 }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "llmfo.labels" . | nindent 4 }}
+    app.kubernetes.io/component: bifrost
+spec:
+  replicas: {{ .Values.edgeGuard.replicas }}
+  selector:
+    matchLabels:
+      {{- include "llmfo.selector" (dict "root" . "component" "bifrost") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "llmfo.labels" . | nindent 8 }}
+        app.kubernetes.io/component: bifrost
+      annotations:
+        checksum/config: {{ toJson .Values.bifrost.config | sha256sum }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: bifrost
+          image: {{ .Values.bifrost.image }}
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            {{- range $env, $key := .Values.bifrost.providerKeyEnv }}
+            {{- include "llmfo.secret" (dict "root" $ "env" $env "key" $key "optional" true) | nindent 12 }}
+            {{- end }}
+          resources:
+            {{- toYaml .Values.bifrost.resources | nindent 12 }}
+          volumeMounts:
+            - name: config
+              mountPath: /app/data/config.json
+              subPath: config.json
+              readOnly: true
+      volumes:
+        - name: config
+          configMap:
+            name: {{ $name }}
+---
+# Reachable only from the edge guard: applications must not bypass it.
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "llmfo.labels" . | nindent 4 }}
+spec:
+  selector:
+    {{- include "llmfo.selector" (dict "root" . "component" "bifrost") | nindent 4 }}
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $name }}-only-from-edge-guard
+  labels:
+    {{- include "llmfo.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "llmfo.selector" (dict "root" . "component" "bifrost") | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "llmfo.selector" (dict "root" . "component" "edge-guard") | nindent 14 }}
+      ports:
+        - port: 8080
+{{- end }}

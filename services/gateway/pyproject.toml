@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=77.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm-finops-gateway-edge"
+version = "1.0.0.dev0"
+description = "Data-plane gateway edge guard and telemetry sidecar for the LLM FinOps Platform"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "httpx>=0.27.0",
+    "redis>=5.2.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/ChaitanyaShahare/LLM-FinOps-Platform-"
+Documentation = "https://github.com/ChaitanyaShahare/LLM-FinOps-Platform-/blob/main/docs/INSTALLATION.md"
+Issues = "https://github.com/ChaitanyaShahare/LLM-FinOps-Platform-/issues"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "fakeredis>=2.26",
+]
+
+[tool.setuptools.packages.find]
+include = ["edge_plugin*"]
+
+[tool.setuptools.package-data]
+edge_plugin = ["demo_virtual_keys.json"]

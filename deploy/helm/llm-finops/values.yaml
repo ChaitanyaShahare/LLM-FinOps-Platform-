@@ -1,0 +1,146 @@
+# Default values: the small-organisation profile, everything in one namespace.
+# Other profiles: values-hybrid-data-plane.yaml, values-full-vpc.yaml.
+#
+# PostgreSQL 16 (TimescaleDB optional) and Valkey/Redis are external: use a managed
+# service or an operator (CloudNativePG, for example). Secrets are never in values:
+# create one Secret and name it in secrets.existingSecret (keys listed below).
+
+image:
+  registry: ""   # REQUIRED: where release images are published, e.g. ghcr.io/chaitanyashahare/llm-finops
+  tag: ""                        # defaults to the chart's appVersion
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+tenant:
+  id: org-default
+  name: Default organisation
+  reportingCurrency: USD
+
+# One Secret holding every credential. Keys (all strings):
+#   database-url            postgresql://finops_app:...@host:5432/llm_finops   (app role)
+#   database-admin-url      postgresql://admin:...@host:5432/llm_finops        (migrations only)
+#   app-db-password         password the migration sets on the app role
+#   control-plane-api-key   bootstrap admin key (>= 24 chars)
+#   gateway-ingest-key      the edge guard's key (>= 24 chars)
+#   valkey-url              redis://:password@host:6379/0
+#   tenant-hash-salt        random secret for hashing user and session ids
+#   session-secret          web UI cookie encryption (>= 32 chars)
+#   oidc-client-secret      optional
+#   platform-admin-key      optional, multi-tenant: the platform operator key (>= 24 chars)
+#   local-master-key        optional, tenantKeys.provider=local (openssl rand -base64 32)
+#   vault-token             optional, tenantKeys.provider=vault
+#   anthropic-admin-key, openai-admin-key                optional, cost connectors
+#   openai-api-key, anthropic-api-key, ...               optional, used by Bifrost
+secrets:
+  existingSecret: llm-finops-secrets
+
+oidc:
+  issuer: ""            # e.g. https://login.microsoftonline.com/<tenant-id>/v2.0
+  clientId: ""
+  roleClaim: groups
+  roleMap: "finops-admins=admin,finance=finance,engineering=viewer"
+  defaultRole: ""
+  # Organisations' own providers (multi-tenant): hosts allowed although they resolve to
+  # private addresses, and endpoint hosts allowed besides the issuer's own.
+  privateHosts: ""
+  endpointHosts: "oauth2.googleapis.com,www.googleapis.com,openidconnect.googleapis.com"
+
+# Per-tenant data keys: envelope encryption of tenant secrets (hashing salt,
+# connector keys) and crypto-shredding when a tenant is erased. Needed to onboard
+# tenants. "" (off), "local", "vault" or "aws-kms" (build the image with
+# PIP_EXTRAS=aws and give the pod an IAM role with kms:CreateKey, kms:TagResource,
+# kms:Encrypt, kms:Decrypt and kms:ScheduleKeyDeletion).
+tenantKeys:
+  provider: ""
+  vault:
+    address: ""                 # e.g. https://vault.internal:8200
+    transitMount: transit
+    keyPrefix: llm-finops-
+  kmsDeletionWindowDays: 7
+
+controlPlane:
+  enabled: true
+  replicas: 2
+  corsAllowOrigins: ""          # defaults to the web UI's public URL
+  usePriceCatalogue: true
+  resources:
+    requests: {cpu: 250m, memory: 512Mi}
+    limits: {cpu: "1", memory: 1Gi}
+  service:
+    port: 8090
+
+migrations:
+  enabled: true                 # runs as a pre-install/pre-upgrade hook Job
+  appDbUser: finops_app
+
+worker:
+  enabled: true
+  costPullIntervalSeconds: 21600
+  detectorIntervalSeconds: 86400
+  connectors:
+    anthropicAccountId: ""      # set with anthropic-admin-key to enable
+    openaiAccountId: ""         # set with openai-admin-key to enable
+  resources:
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {cpu: 500m, memory: 512Mi}
+
+edgeGuard:
+  enabled: true
+  replicas: 2
+  controlPlaneUrl: ""           # defaults to the in-cluster control plane
+  credentialsSource: control_plane
+  providerRegions: ""           # e.g. "bedrock=ap-south-1,anthropic=us-east-1"
+  attributionGraceUntil: ""     # YYYY-MM-DD
+  trustClientRegion: false      # true lets x-llm-region decide residency when providerRegions lacks a provider
+  budgetFailMode: open          # open | closed (refuse block-budget calls while Valkey is down)
+  maxRequestBytes: 20971520     # larger request bodies get 413
+  spool:
+    size: 2Gi
+    storageClass: ""
+  resources:
+    requests: {cpu: 250m, memory: 256Mi}
+    limits: {cpu: "1", memory: 512Mi}
+  service:
+    type: ClusterIP
+    port: 8081
+
+bifrost:
+  enabled: true
+  image: maximhq/bifrost:latest  # pin to a digest for production
+  config: {}                     # contents of Bifrost's config.json (see services/gateway/bifrost/config.json)
+  providerKeyEnv:                # env var -> key in the Secret (optional keys)
+    OPENAI_API_KEY: openai-api-key
+    ANTHROPIC_API_KEY: anthropic-api-key
+  resources:
+    requests: {cpu: 500m, memory: 512Mi}
+    limits: {cpu: "2", memory: 1Gi}
+
+web:
+  enabled: true
+  replicas: 1
+  publicUrl: http://localhost:3000
+  resources:
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {cpu: "1", memory: 512Mi}
+  service:
+    port: 3000
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  web:
+    host: ""                    # e.g. finops.example.com
+  edgeGuard:
+    host: ""                    # e.g. llm-gateway.internal.example.com
+  tls: []
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  fsGroup: 10001
+  seccompProfile: {type: RuntimeDefault}
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities: {drop: [ALL]}

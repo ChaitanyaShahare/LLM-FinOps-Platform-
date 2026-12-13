@@ -1,0 +1,78 @@
+{
+  "$schema": "https://getbifrost.ai/schema/config.json",
+  "server": {
+    "host": "0.0.0.0",
+    "port": 8080
+  },
+  "providers": {
+    "openai": {
+      "keys": [
+        {
+          "value": "${OPENAI_API_KEY}",
+          "models": ["gpt-4o", "gpt-4o-mini", "o3-mini"],
+          "weight": 1.0
+        }
+      ]
+    },
+    "anthropic": {
+      "keys": [
+        {
+          "value": "${ANTHROPIC_API_KEY}",
+          "models": ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"],
+          "weight": 1.0
+        }
+      ]
+    },
+    "bedrock": {
+      "keys": [
+        {
+          "value": "env:AWS_ACCESS_KEY_ID",
+          "models": ["anthropic.claude-sonnet-5-5-v1:0"],
+          "weight": 1.0,
+          "config": {
+            "region": "${AWS_REGION}"
+          }
+        }
+      ]
+    },
+    "azure": {
+      "keys": [
+        {
+          "value": "${AZURE_OPENAI_API_KEY}",
+          "models": ["gpt-4o"],
+          "config": {
+            "endpoint": "${AZURE_OPENAI_ENDPOINT}",
+            "api_version": "2025-04-01-preview"
+          }
+        }
+      ]
+    },
+    "vllm": {
+      "keys": [
+        {
+          "value": "internal-vllm",
+          "models": ["llama-3.3-70b-instruct"],
+          "config": {
+            "base_url": "${VLLM_BASE_URL}"
+          }
+        }
+      ]
+    }
+  },
+  "plugins": {
+    "telemetry": {
+      "enabled": true,
+      "prometheus_metrics": true
+    },
+    "otel": {
+      "enabled": true,
+      "endpoint": "${OTEL_EXPORTER_OTLP_ENDPOINT}",
+      "protocol": "http",
+      "semantic_conventions": "gen_ai"
+    },
+    "governance": {
+      "enabled": true,
+      "virtual_keys_enabled": true
+    }
+  }
+}

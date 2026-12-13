@@ -1,0 +1,13 @@
+LLM FinOps {{ .Chart.AppVersion }} installed as "{{ .Release.Name }}".
+{{- if .Values.edgeGuard.enabled }}
+
+Applications send OpenAI-compatible calls to the edge guard:
+  http://{{ include "llmfo.fullname" . }}-edge-guard:{{ .Values.edgeGuard.service.port }}/v1/chat/completions
+with a virtual key (create one: POST /v1/admin/credentials on the control plane).
+{{- end }}
+{{- if .Values.web.enabled }}
+
+Web UI: {{ .Values.web.publicUrl }} (register {{ .Values.web.publicUrl }}/api/auth/callback with your identity provider).
+{{- end }}
+
+Back up the PostgreSQL database; see docs/operations/backup-restore.md.

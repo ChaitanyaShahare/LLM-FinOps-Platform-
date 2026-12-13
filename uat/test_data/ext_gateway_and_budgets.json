@@ -1,0 +1,91 @@
+{
+  "_comment": "Synthetic gateway, budget and pricing data for UAT-19, UAT-20, UAT-23 and UAT-26. Virtual keys are generated at run time; nothing here is a real key, account or company.",
+  "tenant_usd": {
+    "tenant_id": "bank-echo",
+    "name": "Echo Payments (UAT Synthetic)",
+    "reporting_currency": "USD",
+    "allowed_regions": ["ap-south-1", "global"]
+  },
+  "tenant_inr": {
+    "tenant_id": "bank-foxtrot",
+    "name": "Foxtrot Finance (UAT Synthetic, INR reporting)",
+    "reporting_currency": "INR",
+    "allowed_regions": ["ap-south-1", "global"]
+  },
+  "fx_usd_inr": {"rate_date": "2026-12-01", "from_currency": "USD", "to_currency": "INR", "rate_type": "daily", "rate": "84.50"},
+  "org": {"owner_node_id": "team-payments-ai"},
+  "applications": [
+    {"app_id": "dispute-assistant", "name": "Card Dispute Assistant"},
+    {"app_id": "kyc-summariser", "name": "KYC Summariser"}
+  ],
+  "use_cases": [
+    {"use_case_id": "uc-dispute-triage", "app_id": "dispute-assistant", "name": "Dispute triage", "unit_of_work": "dispute_triaged"}
+  ],
+  "credentials": [
+    {
+      "credential_id": "cred-dispute-prod",
+      "app_id": "dispute-assistant",
+      "environment": "prod",
+      "default_use_case_id": "uc-dispute-triage",
+      "allowed_models": ["claude-sonnet-5-5", "gpt-4o-mini"],
+      "allowed_regions": ["ap-south-1"],
+      "home_region": "ap-south-1",
+      "rate_limit_rpm": 600
+    },
+    {
+      "credential_id": "cred-kyc-dev",
+      "app_id": "kyc-summariser",
+      "environment": "dev",
+      "default_use_case_id": null,
+      "allowed_models": [],
+      "allowed_regions": [],
+      "home_region": "ap-south-1",
+      "rate_limit_rpm": 3,
+      "spend_limit_usd": "1.00"
+    }
+  ],
+  "price_books": [
+    {
+      "price_book_id": "pb-openai-enterprise",
+      "version": 3,
+      "provider": "openai",
+      "platform": "openai_direct",
+      "effective_from": "2026-01-01T00:00:00Z",
+      "rates": [
+        {"model_version": "gpt-4o", "token_class": "input_uncached", "list_price": "2.50", "contracted_price": "2.00"},
+        {"model_version": "gpt-4o", "token_class": "output", "list_price": "10.00", "contracted_price": "8.00"}
+      ]
+    },
+    {
+      "price_book_id": "pb-openai-mini-commit",
+      "version": 1,
+      "provider": "openai",
+      "platform": "openai_direct",
+      "effective_from": "2026-01-01T00:00:00Z",
+      "rates": [
+        {"model_version": "gpt-4o-mini", "token_class": "input_uncached", "list_price": "0.15", "contracted_price": "0.10"},
+        {"model_version": "gpt-4o-mini", "token_class": "output", "list_price": "0.60", "contracted_price": "0.40"}
+      ]
+    }
+  ],
+  "rated_event_template": {
+    "event_id": "ext-evt-mini-01",
+    "provider": "openai",
+    "platform": "openai_direct",
+    "model_served": "gpt-4o-mini",
+    "app_id": "kyc-summariser",
+    "use_case_id": "uc-kyc-summary",
+    "credential_id": "cred-kyc-dev",
+    "environment": "dev",
+    "ts_start": "2026-12-05T10:00:00Z",
+    "ts_end": "2026-12-05T10:00:02Z",
+    "usage": {"input_uncached": 1000000, "output": 500000},
+    "_expected_contracted_usd": "0.30",
+    "_expected_note": "1M input x $0.10/1M + 0.5M output x $0.40/1M from pb-openai-mini-commit"
+  },
+  "budgets": [
+    {"budget_id": "b-dispute-block", "scope_type": "application", "scope_id": "dispute-assistant", "owner": "head-of-disputes", "amount": "50", "enforcement_mode": "block"},
+    {"budget_id": "b-tenant-throttle", "scope_type": "tenant", "scope_id": "bank-echo", "owner": "cfo", "amount": "1000", "enforcement_mode": "throttle"}
+  ],
+  "provider_regions": {"anthropic": "us-east-1", "openai": "ap-south-1"}
+}

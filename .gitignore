@@ -1,0 +1,74 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+*.egg-info/
+*.egg
+.eggs/
+dist/
+
+# Node / Next.js
+node_modules/
+apps/web/.next/
+apps/web/out/
+npm-debug.log*
+
+# Environment & Secrets
+.env
+.env.local
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+# Local data & buffers (root only: uat/data/ is test data and is tracked)
+/data/
+logs/
+undelivered-events.jsonl
+undelivered-events.bad.jsonl
+refused-events.*.jsonl
+credentials-snapshot.json
+*.parquet
+.DS_Store
+Thumbs.db
+/site/
+
+# Generated build output and UAT evidence (CI uploads it as an artifact)
+build/
+apps/web/next-env.d.ts
+*.tsbuildinfo
+*.tgz
+*.spdx.json
+
+# Editors, OS and Office lock files
+.idea/
+.vscode/
+*.swp
+~$*
+
+# Logs and local environment variants (keep the documented template)
+*.log
+.env.*
+!.env.example
+
+# Personal drafts and working files at the repository root (design documents that
+# belong to the project live in docs/design/)
+/*.docx
+/*.xlsx
+/*.pptx
+/*.png
+/*.pdf
+# Wheels and scratch output from local packaging runs
+*.whl
+wheels/

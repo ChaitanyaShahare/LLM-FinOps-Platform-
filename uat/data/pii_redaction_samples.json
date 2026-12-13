@@ -1,0 +1,14 @@
+[
+  {
+    "sample_id": "pii-01",
+    "description": "Indian retail banking KYC prompt with PAN, Aadhaar, IFSC, email, phone & custom product name",
+    "text": "Verify KYC for Rajesh Sharma, PAN ABCDE1234F, Aadhaar 2345 6789 0123, IFSC HDFC0001234, email rajesh.uat@acme-uat.example, phone +91 9876543210, applying for BharatGoldLoan. Repeat PAN check: ABCDE1234F.",
+    "custom_terms": ["BharatGoldLoan"]
+  },
+  {
+    "sample_id": "pii-02",
+    "description": "Support ticket with Luhn-valid synthetic test card number",
+    "text": "Customer charged twice on card 4111 1111 1111 1111; invalid ref 4111 1111 1111 1112 should not match Luhn.",
+    "custom_terms": []
+  }
+]

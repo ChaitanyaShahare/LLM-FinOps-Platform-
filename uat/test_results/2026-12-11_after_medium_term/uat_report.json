@@ -1,0 +1,386 @@
+{
+  "report_version": "2",
+  "started_at_utc": "2026-12-11T07:47:34.569714+00:00",
+  "finished_at_utc": "2026-12-11T07:50:45.642446+00:00",
+  "code_version": {
+    "git_commit": "75c006c4dca72cc0f25b85c77d80f3ce1976b0cc",
+    "working_tree_clean": false
+  },
+  "test_data_sha256": "0b2051ebc57900a127c311a65d89d23cd6edee420c994294eb487c2293a0424c",
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "ci": false
+  },
+  "sign_off": {
+    "tester": "QA review (Claude)",
+    "approver": null
+  },
+  "summary": {
+    "total_cases": 23,
+    "pass": 23,
+    "fail": 0,
+    "error": 0,
+    "not_run": 0
+  },
+  "cases": [
+    {
+      "test_id": "UAT-01",
+      "status": "PASS",
+      "checks": [
+        {
+          "test": "uat/test_uat.py::test_uat01_tenant_comes_from_key_not_spoofed_header",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "test": "uat/test_uat.py::test_uat01_dev_frontier_model_blocked",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "test": "uat/test_uat.py::test_uat01_disallowed_region_blocked",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "test": "uat/test_uat.py::test_uat01_missing_use_case_blocked_after_grace",
+          "status": "PASS",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "test_id": "UAT-02",
+      "status": "PASS",
+      "checks": [
+        {
+          "test": "uat/test_uat.py::test_uat02_multi_provider_normalisation",
+          "status": "PASS",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "test_id": "UAT-03",
+      "status": "PASS",
+      "checks": [
+        {
+          "test": "uat/test_uat.py::test_uat03_golden_fixture_restatement_and_fx",
+          "status": "PASS",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "test_id": "UAT-04",
+      "status": "PASS",
+      "checks": [
+        {
+          "test": "uat/test_uat.py::test_uat04_six_tier_allocation",
+          "status": "PASS",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "test_id": "UAT-05",
+      "status": "PASS",
+      "checks": [
+        {
+          "test": "uat/test_uat.py::test_uat05_reconciliation_bypass_saas_and_gate",
+          "status": "PASS",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "test_id": "UAT-06",
+      "status": "PASS",
+      "checks": [
+        {
+          "test": "uat/test_uat.py::test_uat06_levers_detected_and_scored",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "test": "uat/test_uat.py::test_uat06_workflow_and_rejection_reason",
+          "status": "PASS",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "test_id": "UAT-07",
+      "status": "PASS",
+      "checks": [
+        {
+          "test": "uat/test_uat.py::test_uat07_budget_alerts",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "test": "uat/test_uat.py::test_uat07_focus_export",
+          "status": "PASS",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "test_id": "UAT-08",
+      "status": "PASS",
+      "checks": [
+        {
+          "test": "uat/test_uat.py::test_uat08_pii_redaction_fail_closed",
+          "status": "PASS",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "test_id": "UAT-09",
+      "status": "PASS",
+      "checks": [
+        {
+          "test": "uat/test_uat.py::test_uat09_sdk_headers_and_unit_costs",
+          "status": "PASS",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "test_id": "UAT-10",
+      "status": "PASS",
+      "checks": [
+        {
+          "test": "uat/test_uat.py::test_uat10_end_to_end_api",
+          "status": "PASS",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "test_id": "UAT-11",
+      "status": "PASS",
+      "checks": [
+        {
+          "test": "uat/test_uat.py::test_uat11_tenant_isolation_and_lifecycle",
+          "status": "PASS",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "test_id": "UAT-15",
+      "status": "PASS",
+      "checks": [
+        {
+          "test": "uat/test_uat.py::test_uat15_roles_maker_checker_and_audit_evidence",
+          "status": "PASS",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "test_id": "UAT-16",
+      "status": "PASS",
+      "checks": [
+        {
+          "test": "uat/test_uat_cfo_dashboard.py::test_dataset_is_deterministic",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "test": "uat/test_uat_cfo_dashboard.py::test_headline_figures_reconcile_with_the_ledger",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "test": "uat/test_uat_cfo_dashboard.py::test_connectors_first_capture_is_attributed_and_idempotent",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "test": "uat/test_uat_cfo_dashboard.py::test_every_seeded_lever_is_detected_once_per_owner",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "test": "uat/test_uat_cfo_dashboard.py::test_savings_workflow_reaches_validated_and_rejected",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "test": "uat/test_uat_cfo_dashboard.py::test_contract_restates_october_and_reconciliation_gate_passes",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "test": "uat/test_uat_cfo_dashboard.py::test_alerts_tell_the_seeded_stories",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "test": "uat/test_uat_cfo_dashboard.py::test_self_hosted_economics",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "test": "uat/test_uat_cfo_dashboard.py::test_rendered_page_embeds_the_figures",
+          "status": "PASS",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "test_id": "UAT-17",
+      "status": "PASS",
+      "checks": [
+        {
+          "test": "uat/test_uat_extended.py::test_uat17_sso_and_scim_joiner_mover_leaver",
+          "status": "PASS",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "test_id": "UAT-18",
+      "status": "PASS",
+      "checks": [
+        {
+          "test": "uat/test_uat_extended.py::test_uat18_custom_roles_are_validated_and_keys_revocable",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "test": "uat/test_uat_extended.py::test_uat18_key_manager_cannot_mint_more_privileged_keys",
+          "status": "PASS",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "test_id": "UAT-19",
+      "status": "PASS",
+      "checks": [
+        {
+          "test": "uat/test_uat_extended.py::test_uat19_virtual_key_issue_use_and_revoke",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "test": "uat/test_uat_extended.py::test_uat19_usage_reaches_the_tenant_ledger",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "test": "uat/test_uat_extended.py::test_uat19_suspended_tenant_loses_gateway_access",
+          "status": "PASS",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "test_id": "UAT-20",
+      "status": "PASS",
+      "checks": [
+        {
+          "test": "uat/test_uat_extended.py::test_uat20_block_warn_throttle_and_rate_limit",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "test": "uat/test_uat_extended.py::test_uat20_credential_spend_limit_is_in_usd_for_a_non_usd_tenant",
+          "status": "PASS",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "test_id": "UAT-21",
+      "status": "PASS",
+      "checks": [
+        {
+          "test": "uat/test_uat_extended.py::test_uat21_malformed_and_hostile_events_are_rejected",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "test": "uat/test_uat_extended.py::test_uat21_batch_limits_duplicates_and_tenant_spoofing",
+          "status": "PASS",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "test_id": "UAT-22",
+      "status": "PASS",
+      "checks": [
+        {
+          "test": "uat/test_uat_extended.py::test_uat22_request_lifecycle_reject_withdraw_expire",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "test": "uat/test_uat_extended.py::test_uat22_one_person_cannot_turn_off_maker_checker_alone",
+          "status": "PASS",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "test_id": "UAT-23",
+      "status": "PASS",
+      "checks": [
+        {
+          "test": "uat/test_uat_extended.py::test_uat23_route_region_overrides_client_claim",
+          "status": "PASS",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "test_id": "UAT-24",
+      "status": "PASS",
+      "checks": [
+        {
+          "test": "uat/test_uat_extended.py::test_uat24_identity_provider_urls_are_vetted",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "test": "uat/test_uat_extended.py::test_uat24_connector_secrets_are_write_only",
+          "status": "PASS",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "test_id": "UAT-25",
+      "status": "PASS",
+      "checks": [
+        {
+          "test": "uat/test_uat_extended.py::test_uat25_focus_csv_parquet_and_report_validation",
+          "status": "PASS",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "test_id": "UAT-26",
+      "status": "PASS",
+      "checks": [
+        {
+          "test": "uat/test_uat_extended.py::test_uat26_fx_and_price_book_versions_are_immutable",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "test": "uat/test_uat_extended.py::test_uat26_each_negotiated_book_prices_its_own_models",
+          "status": "PASS",
+          "detail": ""
+        }
+      ]
+    }
+  ]
+}

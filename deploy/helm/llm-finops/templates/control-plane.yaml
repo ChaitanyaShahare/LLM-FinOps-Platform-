@@ -1,0 +1,81 @@
+{{- if .Values.controlPlane.enabled }}
+{{- $name := printf "%s-control-plane" (include "llmfo.fullname" .) }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "llmfo.labels" . | nindent 4 }}
+    app.kubernetes.io/component: control-plane
+spec:
+  replicas: {{ .Values.controlPlane.replicas }}
+  selector:
+    matchLabels:
+      {{- include "llmfo.selector" (dict "root" . "component" "control-plane") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "llmfo.labels" . | nindent 8 }}
+        app.kubernetes.io/component: control-plane
+    spec:
+      {{- include "llmfo.podSecurity" . | nindent 6 }}
+      containers:
+        - name: control-plane
+          image: {{ include "llmfo.image" (dict "root" . "name" "control-plane") }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8090
+          env:
+            {{- include "llmfo.tenantEnv" . | nindent 12 }}
+            {{- include "llmfo.secret" (dict "root" . "env" "DATABASE_URL" "key" "database-url") | nindent 12 }}
+            {{- include "llmfo.secret" (dict "root" . "env" "VALKEY_URL" "key" "valkey-url") | nindent 12 }}
+            {{- include "llmfo.secret" (dict "root" . "env" "CONTROL_PLANE_API_KEY" "key" "control-plane-api-key") | nindent 12 }}
+            {{- include "llmfo.secret" (dict "root" . "env" "GATEWAY_INGEST_KEY" "key" "gateway-ingest-key") | nindent 12 }}
+            {{- include "llmfo.secret" (dict "root" . "env" "PLATFORM_ADMIN_KEY" "key" "platform-admin-key" "optional" true) | nindent 12 }}
+            {{- include "llmfo.tenantKeys" . | nindent 12 }}
+            - name: CORS_ALLOW_ORIGINS
+              value: {{ default .Values.web.publicUrl .Values.controlPlane.corsAllowOrigins | quote }}
+            - name: USE_PRICE_CATALOGUE
+              value: {{ .Values.controlPlane.usePriceCatalogue | quote }}
+            {{- if .Values.oidc.issuer }}
+            - name: OIDC_ISSUER
+              value: {{ .Values.oidc.issuer | quote }}
+            - name: OIDC_AUDIENCE
+              value: {{ required "oidc.clientId is required with oidc.issuer" .Values.oidc.clientId | quote }}
+            - name: OIDC_ROLE_CLAIM
+              value: {{ .Values.oidc.roleClaim | quote }}
+            - name: OIDC_ROLE_MAP
+              value: {{ .Values.oidc.roleMap | quote }}
+            - name: OIDC_DEFAULT_ROLE
+              value: {{ .Values.oidc.defaultRole | quote }}
+            {{- end }}
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 20
+          resources:
+            {{- toYaml .Values.controlPlane.resources | nindent 12 }}
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - {name: tmp, emptyDir: {}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "llmfo.labels" . | nindent 4 }}
+spec:
+  selector:
+    {{- include "llmfo.selector" (dict "root" . "component" "control-plane") | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ .Values.controlPlane.service.port }}
+      targetPort: http
+{{- end }}

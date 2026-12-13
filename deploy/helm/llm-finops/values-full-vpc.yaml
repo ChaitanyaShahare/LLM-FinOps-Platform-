@@ -1,0 +1,11 @@
+# Full VPC / regulated: everything inside your network, highly available, residency
+# enforced from the configured provider regions.
+controlPlane:
+  replicas: 3
+edgeGuard:
+  replicas: 3
+  providerRegions: "bedrock=ap-south-1,azure=centralindia"
+web:
+  replicas: 2
+ingress:
+  enabled: true

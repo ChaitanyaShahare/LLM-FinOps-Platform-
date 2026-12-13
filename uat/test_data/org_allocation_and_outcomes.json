@@ -1,0 +1,34 @@
+{
+  "allocation_registry": {
+    "app_to_node": {
+      "support-bot": "team-support",
+      "triage-app": "team-support",
+      "kyc-batch": "team-credit",
+      "agent-dev": "team-credit"
+    },
+    "provider_key_to_node": {
+      "pk-legacy-sync": "team-platform"
+    },
+    "cloud_resource_to_node": {
+      "arn:aws:bedrock:ap-south-1:000011112222:inference-profile/kyc": "team-credit"
+    },
+    "service_principal_to_node": {
+      "sp-eval-runner": "team-platform"
+    },
+    "approved_pct_splits": {
+      "openai:azure_openai": [
+        ["team-support", "0.70"],
+        ["team-credit", "0.30"]
+      ]
+    }
+  },
+  "budgets": [
+    {"scope": "tenant:tenant-bfsi-uat", "owner": "cfo@synthetic-bank.example", "amount": "7500", "spend": "3800", "days_elapsed": 15},
+    {"scope": "app:agent-dev", "owner": "lead-credit@synthetic-bank.example", "amount": "400", "spend": "392", "days_elapsed": 10},
+    {"scope": "app:tiny-test", "owner": "qa@synthetic-bank.example", "amount": "40", "spend": "24", "days_elapsed": 10}
+  ],
+  "outcomes": {
+    "uc-support": {"unit_of_work": "ticket_resolved", "units_completed": 10000},
+    "uc-nightly-kyc": {"unit_of_work": "kyc_file_reviewed", "units_completed": 2500}
+  }
+}

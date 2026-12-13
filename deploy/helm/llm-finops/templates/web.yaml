@@ -1,0 +1,71 @@
+{{- if .Values.web.enabled }}
+{{- $name := printf "%s-web" (include "llmfo.fullname" .) }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "llmfo.labels" . | nindent 4 }}
+    app.kubernetes.io/component: web
+spec:
+  replicas: {{ .Values.web.replicas }}
+  selector:
+    matchLabels:
+      {{- include "llmfo.selector" (dict "root" . "component" "web") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "llmfo.labels" . | nindent 8 }}
+        app.kubernetes.io/component: web
+    spec:
+      {{- include "llmfo.podSecurity" . | nindent 6 }}
+      containers:
+        - name: web
+          image: {{ include "llmfo.image" (dict "root" . "name" "web") }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 3000
+          env:
+            - name: CONTROL_PLANE_INTERNAL_URL
+              value: {{ printf "http://%s-control-plane:%v" (include "llmfo.fullname" .) .Values.controlPlane.service.port | quote }}
+            - name: PUBLIC_BASE_URL
+              value: {{ .Values.web.publicUrl | quote }}
+            - name: OIDC_ISSUER
+              value: {{ required "oidc.issuer is required for the web UI" .Values.oidc.issuer | quote }}
+            - name: OIDC_CLIENT_ID
+              value: {{ required "oidc.clientId is required for the web UI" .Values.oidc.clientId | quote }}
+            {{- include "llmfo.secret" (dict "root" . "env" "OIDC_CLIENT_SECRET" "key" "oidc-client-secret" "optional" true) | nindent 12 }}
+            - name: OIDC_PRIVATE_HOSTS
+              value: {{ .Values.oidc.privateHosts | quote }}
+            - name: OIDC_ENDPOINT_HOSTS
+              value: {{ .Values.oidc.endpointHosts | quote }}
+            {{- include "llmfo.secret" (dict "root" . "env" "SESSION_SECRET" "key" "session-secret") | nindent 12 }}
+          readinessProbe:
+            httpGet: {path: /, port: http}
+            periodSeconds: 10
+          resources:
+            {{- toYaml .Values.web.resources | nindent 12 }}
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+            - {name: next-cache, mountPath: /app/.next/cache}
+      volumes:
+        - {name: tmp, emptyDir: {}}
+        - {name: next-cache, emptyDir: {}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "llmfo.labels" . | nindent 4 }}
+spec:
+  selector:
+    {{- include "llmfo.selector" (dict "root" . "component" "web") | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ .Values.web.service.port }}
+      targetPort: http
+{{- end }}

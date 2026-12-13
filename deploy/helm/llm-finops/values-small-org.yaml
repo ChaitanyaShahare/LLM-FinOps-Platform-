@@ -1,0 +1,5 @@
+# Small organisation: every component in one cluster, one replica each.
+controlPlane:
+  replicas: 1
+edgeGuard:
+  replicas: 1

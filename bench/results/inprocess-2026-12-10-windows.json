@@ -1,0 +1,20 @@
+{
+  "requests": 5000,
+  "python": "3.12.10",
+  "machine": "Windows AMD64",
+  "guard_overhead_ms": {
+    "p50": 0.777,
+    "p95": 1.51,
+    "p99": 2.528,
+    "mean": 2.271
+  },
+  "asgi_round_trip_ms": {
+    "p50": 6.816,
+    "p95": 9.266,
+    "p99": 59.665
+  },
+  "slo": {
+    "p50_ms": 5,
+    "p99_ms": 25
+  }
+}

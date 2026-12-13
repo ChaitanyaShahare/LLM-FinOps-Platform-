@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=77.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm-finops-control-plane"
+version = "1.0.0.dev0"
+description = "Open-source Enterprise LLM Token Optimisation Platform (Control & Analytics Plane)"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "pydantic>=2.9.0",
+    "psycopg[binary]>=3.2.0",
+    "psycopg-pool>=3.2.0",
+    "sqlalchemy>=2.0.30",
+    "alembic>=1.14.0",
+    "pyjwt[crypto]>=2.9.0",
+    "cryptography>=43.0",
+    "pyyaml>=6.0.2",
+    "redis>=5.2.0",
+    "httpx>=0.27.0",
+    "pyarrow>=18.0.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/ChaitanyaShahare/LLM-FinOps-Platform-"
+Documentation = "https://github.com/ChaitanyaShahare/LLM-FinOps-Platform-/blob/main/docs/INSTALLATION.md"
+Issues = "https://github.com/ChaitanyaShahare/LLM-FinOps-Platform-/issues"
+
+[project.optional-dependencies]
+# Per-tenant keys in AWS KMS (TENANT_KEY_PROVIDER=aws-kms).
+aws = ["boto3>=1.35"]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "hypothesis>=6.100",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "pip-audit>=2.7",
+    "fakeredis>=2.26",
+    # Embedded PostgreSQL for the store contract tests (skipped without it).
+    "pgserver>=0.1.4; platform_machine != 'aarch64'",
+]
+
+[project.scripts]
+llm-finops = "app.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+app = ["pricing/*.yaml", "db/migrations/*.py", "db/migrations/*.mako", "db/migrations/versions/*.py"]

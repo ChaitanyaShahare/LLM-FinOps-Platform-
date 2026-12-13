@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2300" height="1460" viewBox="0 0 2300 1460">
+<rect width="2300" height="1460" fill="#FFFFFF"/>
+<text x="60" y="58" font-family="Arial" font-size="30" font-weight="bold" fill="#1F3864">Reference architecture (gateway-first): control, data and analytics planes</text>
+<text x="60" y="92" font-family="Arial" font-size="17" fill="#595959">Solid arrows: request path and metadata events. Dashed arrows: asynchronous, scheduled or configuration flows. The gateway never waits on the analytics plane.</text>
+<rect x="60" y="140" width="330" height="520" rx="8" fill="#F2F2F2" stroke="#A6A6A6" stroke-width="2"/>
+<text x="225.0" y="166" font-family="Arial" font-size="17" font-weight="bold" fill="#404040" text-anchor="middle">CALLERS</text>
+<rect x="85" y="185" width="280" height="100" rx="8" fill="#FFFFFF" stroke="#7F7F7F" stroke-width="2"/>
+<text x="225.0" y="211" font-family="Arial" font-size="16" font-weight="bold" fill="#262626" text-anchor="middle">Internal apps</text>
+<text x="225.0" y="235" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">Python / Java / Node</text>
+<text x="225.0" y="256" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">header helper library</text>
+<rect x="85" y="300" width="280" height="100" rx="8" fill="#FFFFFF" stroke="#7F7F7F" stroke-width="2"/>
+<text x="225.0" y="326" font-family="Arial" font-size="16" font-weight="bold" fill="#262626" text-anchor="middle">Agents &amp; workflows</text>
+<text x="225.0" y="350" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">OTel trace context</text>
+<text x="225.0" y="371" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">workflow / step IDs</text>
+<rect x="85" y="415" width="280" height="100" rx="8" fill="#FFFFFF" stroke="#7F7F7F" stroke-width="2"/>
+<text x="225.0" y="441" font-family="Arial" font-size="16" font-weight="bold" fill="#262626" text-anchor="middle">Third-party SaaS (BYOK)</text>
+<text x="225.0" y="465" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">vendor points to our</text>
+<text x="225.0" y="486" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">endpoint + virtual key</text>
+<rect x="85" y="530" width="280" height="100" rx="8" fill="#FFFFFF" stroke="#7F7F7F" stroke-width="2" stroke-dasharray="8,5"/>
+<text x="225.0" y="556" font-family="Arial" font-size="16" font-weight="bold" fill="#262626" text-anchor="middle">Non-routable SaaS</text>
+<text x="225.0" y="580" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">no gateway path:</text>
+<text x="225.0" y="601" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">invoice files only</text>
+<rect x="450" y="140" width="760" height="520" rx="8" fill="#EAF1FB" stroke="#2E75B6" stroke-width="2"/>
+<text x="830.0" y="166" font-family="Arial" font-size="17" font-weight="bold" fill="#2E75B6" text-anchor="middle">DATA PLANE  (client VPC / region; tier-0)</text>
+<rect x="480" y="185" width="700" height="250" rx="8" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+<text x="830.0" y="211" font-family="Arial" font-size="17" font-weight="bold" fill="#1F3864" text-anchor="middle">LLM Gateway  (2+ replicas per AZ, open-source base)</text>
+<rect x="500" y="228" width="320" height="50" rx="5" fill="#DEEBF7" stroke="#9DC3E6"/>
+<text x="660" y="259" font-family="Arial" font-size="15" fill="#1F3864" text-anchor="middle">1 Auth: virtual key → tenant, app, env</text>
+<rect x="840" y="228" width="320" height="50" rx="5" fill="#DEEBF7" stroke="#9DC3E6"/>
+<text x="1000" y="259" font-family="Arial" font-size="15" fill="#1F3864" text-anchor="middle">2 Policy: model/region allow-list, tag check</text>
+<rect x="500" y="294" width="320" height="50" rx="5" fill="#DEEBF7" stroke="#9DC3E6"/>
+<text x="660" y="325" font-family="Arial" font-size="15" fill="#1F3864" text-anchor="middle">3 Budget check (Redis counters, async)</text>
+<rect x="840" y="294" width="320" height="50" rx="5" fill="#DEEBF7" stroke="#9DC3E6"/>
+<text x="1000" y="325" font-family="Arial" font-size="15" fill="#1F3864" text-anchor="middle">4 Route / fallback / batch / cache</text>
+<rect x="500" y="360" width="320" height="50" rx="5" fill="#DEEBF7" stroke="#9DC3E6"/>
+<text x="660" y="391" font-family="Arial" font-size="15" fill="#1F3864" text-anchor="middle">5 Stream pass-through; read final usage</text>
+<rect x="840" y="360" width="320" height="50" rx="5" fill="#DEEBF7" stroke="#9DC3E6"/>
+<text x="1000" y="391" font-family="Arial" font-size="15" fill="#1F3864" text-anchor="middle">6 Emit usage event (non-blocking)</text>
+<rect x="480" y="455" width="330" height="185" rx="8" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+<text x="645.0" y="481" font-family="Arial" font-size="17" font-weight="bold" fill="#1F3864" text-anchor="middle">Event buffer</text>
+<text x="645.0" y="505" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">local disk ring buffer</text>
+<text x="645.0" y="526" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">→ SQS / Pub/Sub or</text>
+<text x="645.0" y="547" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">OTel Collector</text>
+<text x="645.0" y="568" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">(metadata only)</text>
+<rect x="850" y="455" width="330" height="185" rx="8" fill="#FFFFFF" stroke="#1F3864" stroke-width="2"/>
+<text x="1015.0" y="481" font-family="Arial" font-size="17" font-weight="bold" fill="#1F3864" text-anchor="middle">Redaction worker</text>
+<text x="1015.0" y="505" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">sidecar, off hot path</text>
+<text x="1015.0" y="526" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">regex + checksum + NER</text>
+<text x="1015.0" y="547" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">fail-closed storage</text>
+<text x="1015.0" y="568" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">opt-in content only</text>
+<rect x="1270" y="140" width="330" height="520" rx="8" fill="#F2F2F2" stroke="#A6A6A6" stroke-width="2"/>
+<text x="1435.0" y="166" font-family="Arial" font-size="17" font-weight="bold" fill="#404040" text-anchor="middle">LLM PROVIDERS</text>
+<rect x="1295" y="180" width="280" height="62" rx="8" fill="#FFFFFF" stroke="#7F7F7F" stroke-width="2"/>
+<text x="1435.0" y="206" font-family="Arial" font-size="17" font-weight="bold" fill="#262626" text-anchor="middle">OpenAI</text>
+<rect x="1295" y="258" width="280" height="62" rx="8" fill="#FFFFFF" stroke="#7F7F7F" stroke-width="2"/>
+<text x="1435.0" y="284" font-family="Arial" font-size="17" font-weight="bold" fill="#262626" text-anchor="middle">Anthropic</text>
+<rect x="1295" y="336" width="280" height="62" rx="8" fill="#FFFFFF" stroke="#7F7F7F" stroke-width="2"/>
+<text x="1435.0" y="362" font-family="Arial" font-size="17" font-weight="bold" fill="#262626" text-anchor="middle">Azure OpenAI</text>
+<rect x="1295" y="414" width="280" height="62" rx="8" fill="#FFFFFF" stroke="#7F7F7F" stroke-width="2"/>
+<text x="1435.0" y="440" font-family="Arial" font-size="17" font-weight="bold" fill="#262626" text-anchor="middle">AWS Bedrock</text>
+<rect x="1295" y="492" width="280" height="62" rx="8" fill="#FFFFFF" stroke="#7F7F7F" stroke-width="2"/>
+<text x="1435.0" y="518" font-family="Arial" font-size="17" font-weight="bold" fill="#262626" text-anchor="middle">Google Vertex AI</text>
+<rect x="1295" y="570" width="280" height="62" rx="8" fill="#FFFFFF" stroke="#7F7F7F" stroke-width="2"/>
+<text x="1435.0" y="596" font-family="Arial" font-size="17" font-weight="bold" fill="#262626" text-anchor="middle">Self-hosted vLLM</text>
+<rect x="1660" y="140" width="580" height="520" rx="8" fill="#EEF7EA" stroke="#548235" stroke-width="2"/>
+<text x="1950.0" y="166" font-family="Arial" font-size="17" font-weight="bold" fill="#385723" text-anchor="middle">CONTROL PLANE</text>
+<rect x="1690" y="180" width="520" height="104" rx="8" fill="#FFFFFF" stroke="#548235" stroke-width="2"/>
+<text x="1950.0" y="206" font-family="Arial" font-size="17" font-weight="bold" fill="#385723" text-anchor="middle">Registry</text>
+<text x="1950.0" y="230" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">tenants, org tree (SCD-2), apps,</text>
+<text x="1950.0" y="251" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">credentials, use cases</text>
+<rect x="1690" y="298" width="520" height="104" rx="8" fill="#FFFFFF" stroke="#548235" stroke-width="2"/>
+<text x="1950.0" y="324" font-family="Arial" font-size="17" font-weight="bold" fill="#385723" text-anchor="middle">Price books &amp; contracts</text>
+<text x="1950.0" y="348" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">bitemporal versions, approvals,</text>
+<text x="1950.0" y="369" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">discounts, commitments, FX</text>
+<rect x="1690" y="416" width="520" height="104" rx="8" fill="#FFFFFF" stroke="#548235" stroke-width="2"/>
+<text x="1950.0" y="442" font-family="Arial" font-size="17" font-weight="bold" fill="#385723" text-anchor="middle">Budgets &amp; policies</text>
+<text x="1950.0" y="466" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">thresholds, caps, allow-lists,</text>
+<text x="1950.0" y="487" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">failure policy per app tier</text>
+<rect x="1690" y="534" width="520" height="104" rx="8" fill="#FFFFFF" stroke="#548235" stroke-width="2"/>
+<text x="1950.0" y="560" font-family="Arial" font-size="17" font-weight="bold" fill="#385723" text-anchor="middle">Identity &amp; audit</text>
+<text x="1950.0" y="584" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">SSO / SCIM, RBAC + ABAC,</text>
+<text x="1950.0" y="605" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">immutable audit log</text>
+<rect x="60" y="700" width="2180" height="580" rx="8" fill="#FFF7E6" stroke="#C55A11" stroke-width="2"/>
+<text x="85" y="738" font-family="Arial" font-size="17" font-weight="bold" fill="#843C0C">ANALYTICS PLANE</text>
+<text x="85" y="760" font-family="Arial" font-size="14" fill="#843C0C">metering → rating → insight → serving</text>
+<rect x="1240" y="712" width="400" height="80" rx="8" fill="#FFFFFF" stroke="#C55A11" stroke-width="2"/>
+<text x="1440.0" y="738" font-family="Arial" font-size="16" font-weight="bold" fill="#843C0C" text-anchor="middle">Provider connectors (scheduled pull)</text>
+<text x="1440.0" y="762" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">usage &amp; cost APIs · CUR 2.0 · billing exports · invoices</text>
+<rect x="100" y="815" width="290" height="170" rx="8" fill="#FFFFFF" stroke="#C55A11" stroke-width="2"/>
+<text x="245.0" y="841" font-family="Arial" font-size="17" font-weight="bold" fill="#843C0C" text-anchor="middle">Raw event store</text>
+<text x="245.0" y="865" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">append-only Parquet /</text>
+<text x="245.0" y="886" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">Iceberg on S3 / GCS</text>
+<text x="245.0" y="907" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">partition: tenant, day</text>
+<rect x="420" y="815" width="290" height="170" rx="8" fill="#FFFFFF" stroke="#C55A11" stroke-width="2"/>
+<text x="565.0" y="841" font-family="Arial" font-size="17" font-weight="bold" fill="#843C0C" text-anchor="middle">Metering normaliser</text>
+<text x="565.0" y="865" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">per-provider mappers →</text>
+<text x="565.0" y="886" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">6 canonical token classes</text>
+<text x="565.0" y="907" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">data-quality flags</text>
+<rect x="740" y="815" width="290" height="170" rx="8" fill="#FFFFFF" stroke="#C55A11" stroke-width="2"/>
+<text x="885.0" y="841" font-family="Arial" font-size="17" font-weight="bold" fill="#843C0C" text-anchor="middle">Rating engine</text>
+<text x="885.0" y="865" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">price book × usage</text>
+<text x="885.0" y="886" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">list / contracted /</text>
+<text x="885.0" y="907" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">effective cost; re-rating</text>
+<rect x="1060" y="815" width="290" height="170" rx="8" fill="#FFFFFF" stroke="#C55A11" stroke-width="2"/>
+<text x="1205.0" y="841" font-family="Arial" font-size="17" font-weight="bold" fill="#843C0C" text-anchor="middle">Analytics store</text>
+<text x="1205.0" y="865" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">rollups: hour / day / month</text>
+<text x="1205.0" y="886" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">decision pending (§5.5)</text>
+<text x="1205.0" y="907" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">RLS by tenant_id</text>
+<rect x="1380" y="815" width="290" height="170" rx="8" fill="#FFFFFF" stroke="#C55A11" stroke-width="2"/>
+<text x="1525.0" y="841" font-family="Arial" font-size="17" font-weight="bold" fill="#843C0C" text-anchor="middle">Insight engine</text>
+<text x="1525.0" y="865" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">lever detectors (SQL)</text>
+<text x="1525.0" y="886" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">anomaly &amp; forecast</text>
+<text x="1525.0" y="907" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">opportunity register</text>
+<rect x="1700" y="815" width="290" height="170" rx="8" fill="#FFFFFF" stroke="#C55A11" stroke-width="2"/>
+<text x="1845.0" y="841" font-family="Arial" font-size="17" font-weight="bold" fill="#843C0C" text-anchor="middle">Serving</text>
+<text x="1845.0" y="865" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">CFO / FinOps / Eng dashboards</text>
+<text x="1845.0" y="886" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">metrics API, FOCUS export</text>
+<text x="1845.0" y="907" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">alerts: Slack, Teams, email</text>
+<rect x="100" y="1060" width="930" height="180" rx="8" fill="#FFFFFF" stroke="#C55A11" stroke-width="2"/>
+<text x="565.0" y="1086" font-family="Arial" font-size="17" font-weight="bold" fill="#843C0C" text-anchor="middle">Reconciliation &amp; allocation</text>
+<text x="565.0" y="1110" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">daily: gateway totals vs provider usage APIs (bypass detection)</text>
+<text x="565.0" y="1131" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">monthly: rated cost vs invoice lines, target variance ≤ 2 %</text>
+<text x="565.0" y="1152" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">allocation hierarchy · explicit unallocated pool · FX conversion</text>
+<rect x="1420" y="1060" width="780" height="180" rx="8" fill="#FFFFFF" stroke="#C55A11" stroke-width="2"/>
+<text x="1810.0" y="1086" font-family="Arial" font-size="17" font-weight="bold" fill="#843C0C" text-anchor="middle">Consumers</text>
+<text x="1810.0" y="1110" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">CFO &amp; Finance: spend vs budget, forecast, unit cost, savings</text>
+<text x="1810.0" y="1131" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">FinOps: allocation, reconciliation, commitments</text>
+<text x="1810.0" y="1152" font-family="Arial" font-size="14" fill="#404040" text-anchor="middle">Engineering: per-use-case cost, cache, retries · ERP / GL export</text>
+<polyline points="365,235 480,235" fill="none" stroke="#44546A" stroke-width="2.5"/>
+<polygon points="480,235 466.0,242.0 466.0,228.0" fill="#44546A"/>
+<polyline points="365,350 480,350" fill="none" stroke="#44546A" stroke-width="2.5"/>
+<polygon points="480,350 466.0,357.0 466.0,343.0" fill="#44546A"/>
+<polyline points="365,465 480,465" fill="none" stroke="#44546A" stroke-width="2.5"/>
+<polygon points="480,465 466.0,472.0 466.0,458.0" fill="#44546A"/>
+<polyline points="1180,300 1295,300" fill="none" stroke="#44546A" stroke-width="2.5"/>
+<polygon points="1295,300 1281.0,307.0 1281.0,293.0" fill="#44546A"/>
+<rect x="1158.8" y="267" width="156.4" height="22" rx="4" fill="#FFFFFF" stroke="#D0D7E5"/>
+<text x="1237" y="283" font-family="Arial" font-size="13" font-style="italic" fill="#595959" text-anchor="middle">HTTPS / PrivateLink</text>
+<polyline points="645,435 645,455" fill="none" stroke="#44546A" stroke-width="2.5"/>
+<polygon points="645,455 638.0,441.0 652.0,441.0" fill="#44546A"/>
+<polyline points="1015,435 1015,455" fill="none" stroke="#44546A" stroke-width="2.5"/>
+<polygon points="1015,455 1008.0,441.0 1022.0,441.0" fill="#44546A"/>
+<polyline points="645,640 645,778 245,778 245,815" fill="none" stroke="#44546A" stroke-width="2.5"/>
+<polygon points="245,815 238.0,801.0 252.0,801.0" fill="#44546A"/>
+<text x="300" y="800" font-family="Arial" font-size="13" font-style="italic" fill="#595959">async metadata events</text>
+<polyline points="1015,640 1015,688" fill="none" stroke="#44546A" stroke-width="2.5" stroke-dasharray="7,5"/>
+<polygon points="1015,688 1008.0,674.0 1022.0,674.0" fill="#44546A"/>
+<text x="1030" y="682" font-family="Arial" font-size="13" font-style="italic" fill="#595959">redacted content store (30–90 days, per-tenant keys)</text>
+<polyline points="1760,140 1760,118 1150,118 1150,185" fill="none" stroke="#44546A" stroke-width="2.5" stroke-dasharray="7,5"/>
+<polygon points="1150,185 1143.0,171.0 1157.0,171.0" fill="#44546A"/>
+<rect x="1312.2" y="105" width="285.59999999999997" height="22" rx="4" fill="#FFFFFF" stroke="#D0D7E5"/>
+<text x="1455" y="121" font-family="Arial" font-size="13" font-style="italic" fill="#595959" text-anchor="middle">config push: keys, policies, budgets</text>
+<polyline points="1440,660 1440,712" fill="none" stroke="#44546A" stroke-width="2.5" stroke-dasharray="7,5"/>
+<polygon points="1440,712 1433.0,698.0 1447.0,698.0" fill="#44546A"/>
+<text x="1452" y="690" font-family="Arial" font-size="13" font-style="italic" fill="#595959">usage &amp; billing data (pull)</text>
+<polyline points="1240,752 680,752 680,815" fill="none" stroke="#44546A" stroke-width="2.5"/>
+<polygon points="680,815 673.0,801.0 687.0,801.0" fill="#44546A"/>
+<polyline points="1950,660 1950,801 885,801 885,815" fill="none" stroke="#44546A" stroke-width="2.5" stroke-dasharray="7,5"/>
+<polygon points="885,815 878.0,801.0 892.0,801.0" fill="#44546A"/>
+<rect x="1699.0" y="788" width="202.0" height="22" rx="4" fill="#FFFFFF" stroke="#D0D7E5"/>
+<text x="1800" y="804" font-family="Arial" font-size="13" font-style="italic" fill="#595959" text-anchor="middle">price books, FX, registry</text>
+<polyline points="390,900 420,900" fill="none" stroke="#44546A" stroke-width="2.5"/>
+<polygon points="420,900 406.0,907.0 406.0,893.0" fill="#44546A"/>
+<polyline points="710,900 740,900" fill="none" stroke="#44546A" stroke-width="2.5"/>
+<polygon points="740,900 726.0,907.0 726.0,893.0" fill="#44546A"/>
+<polyline points="1030,900 1060,900" fill="none" stroke="#44546A" stroke-width="2.5"/>
+<polygon points="1060,900 1046.0,907.0 1046.0,893.0" fill="#44546A"/>
+<polyline points="1350,900 1380,900" fill="none" stroke="#44546A" stroke-width="2.5"/>
+<polygon points="1380,900 1366.0,907.0 1366.0,893.0" fill="#44546A"/>
+<polyline points="1670,900 1700,900" fill="none" stroke="#44546A" stroke-width="2.5"/>
+<polygon points="1700,900 1686.0,907.0 1686.0,893.0" fill="#44546A"/>
+<polyline points="885,985 885,1060" fill="none" stroke="#44546A" stroke-width="2.5"/>
+<polygon points="885,1060 878.0,1046.0 892.0,1046.0" fill="#44546A"/>
+<polyline points="1030,1150 1205,1150 1205,985" fill="none" stroke="#44546A" stroke-width="2.5"/>
+<polygon points="1205,985 1212.0,999.0 1198.0,999.0" fill="#44546A"/>
+<polyline points="1845,985 1845,1060" fill="none" stroke="#44546A" stroke-width="2.5"/>
+<polygon points="1845,1060 1838.0,1046.0 1852.0,1046.0" fill="#44546A"/>
+<text x="60" y="1330" font-family="Arial" font-size="15" fill="#595959">Deployment: in hybrid mode the data plane runs in the client account and only metadata (token counts, tags, salted hashes) reaches the vendor-hosted control and analytics planes.</text>
+<text x="60" y="1356" font-family="Arial" font-size="15" fill="#595959">In full-VPC mode all three planes run in the client account. Non-routable SaaS spend enters only through invoice files loaded by the provider connectors.</text>
+</svg>

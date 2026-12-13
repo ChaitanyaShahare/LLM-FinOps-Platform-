@@ -1,0 +1,26 @@
+site_name: LLM Token Optimisation Platform
+site_description: Open-source LLM FinOps - gateway metering, rating, reconciliation and savings
+theme:
+  name: mkdocs
+nav:
+  - Overview: index.md
+  - Self-host in under an hour: getting-started.md
+  - Installation guide (with screenshots): INSTALLATION.md
+  - Guides:
+      - Configuration reference: guides/configuration.md
+      - Sign-in, roles, SSO and SCIM: guides/authentication.md
+      - Multi-tenancy, onboarding and keys: guides/multi-tenancy.md
+      - Approvals and audit: guides/audit-and-approvals.md
+      - Gateway, budgets and residency: guides/gateway.md
+      - Prices and the public catalogue: guides/pricing.md
+      - Cost connectors and reconciliation: guides/connectors.md
+      - Kubernetes (Helm): guides/kubernetes.md
+  - Operations:
+      - Backup and restore: operations/backup-restore.md
+      - Upgrades and releases: operations/upgrades.md
+      - Gateway overhead benchmark: operations/benchmark.md
+markdown_extensions:
+  - tables
+  - admonition
+  - toc:
+      permalink: true

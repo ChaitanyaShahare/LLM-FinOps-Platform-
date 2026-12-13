@@ -1,0 +1,108 @@
+{
+  "price_books": [
+    {
+      "price_book_id": "pb-anth-main",
+      "version": 1,
+      "tenant_id": "tenant-bfsi-uat",
+      "provider": "anthropic",
+      "platform": "anthropic_direct",
+      "pricing_currency": "USD",
+      "effective_from": "2026-01-01T00:00:00Z",
+      "effective_to": "2099-12-31T23:59:59Z",
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "superseded_at": "2026-03-01T00:00:00Z",
+      "status": "superseded",
+      "approved_by": "cfo@synthetic-bank.example",
+      "rates": [
+        {"sku_id": "a1", "model": "claude-opus-5-5", "token_class": "input_uncached", "tier": "standard", "list_price": "4.00", "contracted_price": "3.52"},
+        {"sku_id": "a2", "model": "claude-opus-5-5", "token_class": "input_cache_read", "tier": "standard", "list_price": "0.20", "contracted_price": "0.176"},
+        {"sku_id": "a3", "model": "claude-opus-5-5", "token_class": "output", "tier": "standard", "list_price": "20.00", "contracted_price": "17.60"},
+        {"sku_id": "a4", "model": "claude-haiku-5-5", "token_class": "input_uncached", "tier": "standard", "list_price": "1.00", "contracted_price": "0.85"},
+        {"sku_id": "a5", "model": "claude-haiku-5-5", "token_class": "output", "tier": "standard", "list_price": "5.00", "contracted_price": "4.25"}
+      ]
+    },
+    {
+      "price_book_id": "pb-anth-main",
+      "version": 2,
+      "tenant_id": "tenant-bfsi-uat",
+      "provider": "anthropic",
+      "platform": "anthropic_direct",
+      "pricing_currency": "USD",
+      "effective_from": "2026-01-01T00:00:00Z",
+      "effective_to": "2099-12-31T23:59:59Z",
+      "recorded_at": "2026-03-01T00:00:00Z",
+      "superseded_at": null,
+      "status": "approved",
+      "approved_by": "cfo@synthetic-bank.example",
+      "rates": [
+        {"sku_id": "a1", "model": "claude-opus-5-5", "token_class": "input_uncached", "tier": "standard", "list_price": "4.00", "contracted_price": "3.20"},
+        {"sku_id": "a2", "model": "claude-opus-5-5", "token_class": "input_cache_read", "tier": "standard", "list_price": "0.20", "contracted_price": "0.16"},
+        {"sku_id": "a3", "model": "claude-opus-5-5", "token_class": "output", "tier": "standard", "list_price": "20.00", "contracted_price": "16.00"},
+        {"sku_id": "a4", "model": "claude-haiku-5-5", "token_class": "input_uncached", "tier": "standard", "list_price": "1.00", "contracted_price": "0.85"},
+        {"sku_id": "a5", "model": "claude-haiku-5-5", "token_class": "output", "tier": "standard", "list_price": "5.00", "contracted_price": "4.25"}
+      ]
+    },
+    {
+      "price_book_id": "pb-openai-main",
+      "version": 1,
+      "tenant_id": "tenant-bfsi-uat",
+      "provider": "openai",
+      "platform": "openai_direct",
+      "pricing_currency": "USD",
+      "effective_from": "2026-01-01T00:00:00Z",
+      "effective_to": "2099-12-31T23:59:59Z",
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "superseded_at": null,
+      "status": "approved",
+      "approved_by": "cfo@synthetic-bank.example",
+      "rates": [
+        {"sku_id": "o1", "model": "gpt-4o", "token_class": "input_uncached", "tier": "standard", "list_price": "2.50", "contracted_price": "2.25"},
+        {"sku_id": "o2", "model": "gpt-4o", "token_class": "input_cache_read", "tier": "standard", "list_price": "1.25", "contracted_price": "1.125"},
+        {"sku_id": "o3", "model": "gpt-4o", "token_class": "output", "tier": "standard", "list_price": "10.00", "contracted_price": "9.00"}
+      ]
+    },
+    {
+      "price_book_id": "pb-bedrock-main",
+      "version": 1,
+      "tenant_id": "tenant-bfsi-uat",
+      "provider": "anthropic",
+      "platform": "aws_bedrock",
+      "pricing_currency": "USD",
+      "effective_from": "2026-01-01T00:00:00Z",
+      "effective_to": "2099-12-31T23:59:59Z",
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "superseded_at": null,
+      "status": "approved",
+      "approved_by": "cfo@synthetic-bank.example",
+      "rates": [
+        {"sku_id": "b1", "model": "claude-sonnet-5-5", "token_class": "input_uncached", "tier": "standard", "list_price": "3.00", "contracted_price": "2.70"},
+        {"sku_id": "b2", "model": "claude-sonnet-5-5", "token_class": "input_cache_read", "tier": "standard", "list_price": "0.30", "contracted_price": "0.27"},
+        {"sku_id": "b3", "model": "claude-sonnet-5-5", "token_class": "input_cache_write_5m", "tier": "standard", "list_price": "3.75", "contracted_price": "3.375"},
+        {"sku_id": "b4", "model": "claude-sonnet-5-5", "token_class": "output", "tier": "standard", "list_price": "15.00", "contracted_price": "13.50"}
+      ]
+    },
+    {
+      "price_book_id": "pb-vertex-main",
+      "version": 1,
+      "tenant_id": "tenant-bfsi-uat",
+      "provider": "google",
+      "platform": "vertex_ai",
+      "pricing_currency": "USD",
+      "effective_from": "2026-01-01T00:00:00Z",
+      "effective_to": "2099-12-31T23:59:59Z",
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "superseded_at": null,
+      "status": "approved",
+      "approved_by": "cfo@synthetic-bank.example",
+      "rates": [
+        {"sku_id": "v1", "model": "gemini-2.5-pro", "token_class": "input_uncached", "tier": "standard", "list_price": "1.25", "contracted_price": "1.125"},
+        {"sku_id": "v2", "model": "gemini-2.5-pro", "token_class": "input_cache_read", "tier": "standard", "list_price": "0.31", "contracted_price": "0.279"},
+        {"sku_id": "v3", "model": "gemini-2.5-pro", "token_class": "output", "tier": "standard", "list_price": "10.00", "contracted_price": "9.00"}
+      ]
+    }
+  ],
+  "fx_rates": [
+    {"fx_rate_id": "fx-usd-inr", "rate_date": "2026-01-01", "from_currency": "USD", "to_currency": "INR", "rate_type": "daily", "rate": "84.50"},
+    {"fx_rate_id": "fx-usd-eur", "rate_date": "2026-01-01", "from_currency": "USD", "to_currency": "EUR", "rate_type": "daily", "rate": "0.92"}
+  ]
+}

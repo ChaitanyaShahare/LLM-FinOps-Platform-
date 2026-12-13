@@ -1,0 +1,4 @@
+period_start,period_end,model_or_meter,billed_cost,credits_applied,tax_amount
+2026-12-01,2026-12-31,github-copilot-business,900.00,0,0
+2026-12-01,2026-12-31,cursor-team-seats,640.00,40.00,0
+2026-12-01,2026-12-31,perplexity-enterprise,310.00,0,55.80

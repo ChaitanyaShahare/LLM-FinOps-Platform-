@@ -1,0 +1,154 @@
+[
+  {
+    "id": "UAT-TC-01",
+    "title": "Multi-Provider Usage Normalization & Disjoint Token Classes",
+    "priority": "Critical",
+    "preconditions": "Control plane metering normalizer (app.metering.normalizer) available.",
+    "test_steps": [
+      "Load all synthetic provider events from uat/test_data/provider_usage_events.jsonl.",
+      "Run normalize_gateway_payload() on each event.",
+      "Verify input_uncached, input_cache_read, cache writes, output, reasoning, total_billable_tokens, raw_usage, and data_quality_flags."
+    ],
+    "test_data": "uat/test_data/provider_usage_events.jsonl",
+    "expected_result": "Zero double counting of cached/reasoning tokens; Vertex thoughts included in output; missing values remain None; raw_usage preserved verbatim; quality flags applied."
+  },
+  {
+    "id": "UAT-TC-02",
+    "title": "Bitemporal Price-Book Rating, Public Catalogue Fallback & Multi-Currency FX",
+    "priority": "Critical",
+    "preconditions": "RatingEngine and Catalogue modules available.",
+    "test_steps": [
+      "Rate Table 13 golden request in USD and INR using Jan price book v1.",
+      "Rate gpt-4o-mini via public catalogue v0 fallback.",
+      "Rate unknown SKU gpt-7-experimental and missing FX currency JPY.",
+      "Rate cached claude-haiku-5-5 call under a partial tenant price book missing input_cache_read."
+    ],
+    "test_data": "uat/test_data/bitemporal_price_books_fx.json",
+    "expected_result": "Golden fixture matches $0.0300/$0.0264/$0.1140; INR=2.2308; unknown SKU/missing FX flag without exception; partial tenant book should not leave cached tokens unpriced at $0."
+  },
+  {
+    "id": "UAT-TC-03",
+    "title": "Retroactive Price-Book Restatement Without Mutating Metering History",
+    "priority": "High",
+    "preconditions": "Bitemporal price books v1 (Jan) and v2 (Mar retroactive) loaded.",
+    "test_steps": [
+      "Rate February usage as of tx_time 2026-02-20.",
+      "Re-rate February usage as of tx_time 2026-03-05.",
+      "Verify RestatementDelta and immutability of raw_usage."
+    ],
+    "test_data": "uat/test_data/bitemporal_price_books_fx.json",
+    "expected_result": "As-of Feb produces v1 cost; March re-rating produces v2 cost with delta -0.0024000000 and raw_usage unchanged."
+  },
+  {
+    "id": "UAT-TC-04",
+    "title": "6-Tier Cost Allocation Hierarchy & Explicit Unallocated Pool",
+    "priority": "High",
+    "preconditions": "AllocationEngine and allocate_amount available.",
+    "test_steps": [
+      "Allocate events across Tiers 1-6.",
+      "Compute Attribution Coverage KPI."
+    ],
+    "test_data": "uat/test_data/org_allocation_and_outcomes.json",
+    "expected_result": "Tiers 1-4 count toward direct coverage; Tier 5 splits accurately; unattributed spend lands in unallocated-pool."
+  },
+  {
+    "id": "UAT-TC-05",
+    "title": "Daily/Monthly Reconciliation, Non-Routed SaaS Exclusion & Chargeback Gate",
+    "priority": "Critical",
+    "preconditions": "ReconciliationEngine and provider cost parsers available.",
+    "test_steps": [
+      "Parse OpenAI, Anthropic, and 3rd-party SaaS CSV invoice lines.",
+      "Reconcile routed OpenAI spend against OpenAI Costs API.",
+      "Reconcile unrouted SaaS invoice lines and check Chargeback Gate."
+    ],
+    "test_data": "uat/test_data/provider_costs_and_invoices.json, uat/test_data/saas_invoice_upload.csv",
+    "expected_result": "OpenAI gap classified as bypass_traffic; SaaS classified as not_routed and excluded from monthly variance; gate passes iff last 2 closes <= 2%."
+  },
+  {
+    "id": "UAT-TC-06",
+    "title": "Optimisation Lever Detection, Multi-App Granularity & Savings Workflow",
+    "priority": "High",
+    "preconditions": "LeverDetectorEngine and transition_opportunity available.",
+    "test_steps": [
+      "Run detect_all() over multi-app synthetic traffic.",
+      "Check per-app granularity for shared levers (L03, L17).",
+      "Test state transitions and mandatory rejection reason."
+    ],
+    "test_data": "uat/test_data/provider_usage_events.jsonl",
+    "expected_result": "Distinct apps each receive attributed opportunities; state transitions and mandatory rejection reason enforced."
+  },
+  {
+    "id": "UAT-TC-07",
+    "title": "Governance Budget Thresholds, Forecast Alerts & Noise Floor",
+    "priority": "Medium",
+    "preconditions": "evaluate_budget_alerts available.",
+    "test_steps": [
+      "Evaluate 50%, 80%, 100%, forecast-to-breach, and <$25 noise floor."
+    ],
+    "test_data": "uat/test_data/org_allocation_and_outcomes.json",
+    "expected_result": "Expected threshold and forecast alerts fire; spend below $25 floor produces no alerts."
+  },
+  {
+    "id": "UAT-TC-08",
+    "title": "FinOps FOCUS 1.5 Export & Reconciliation Totals",
+    "priority": "High",
+    "preconditions": "build_focus_1_5_records available.",
+    "test_steps": [
+      "Build FOCUS 1.5 export rows for synthetic events.",
+      "Validate columns, SkuPriceDetails JSON, and EffectiveCost sum."
+    ],
+    "test_data": "uat/test_data/provider_usage_events.jsonl",
+    "expected_result": "All 32 FOCUS columns present; SkuPriceDetails valid; row EffectiveCost sums exactly to event totals."
+  },
+  {
+    "id": "UAT-TC-09",
+    "title": "BFSI 3-Layer PII Redaction & Fail-Closed Guarantee",
+    "priority": "Critical",
+    "preconditions": "PIIRedactor available.",
+    "test_steps": [
+      "Redact synthetic PAN, Aadhaar, IFSC, Luhn card, email, phone, and custom terms.",
+      "Verify invalid Luhn ID preserved and forced error fails closed."
+    ],
+    "test_data": "uat/test_data/pii_and_audit_samples.json",
+    "expected_result": "Consistent placeholders replace all PII; salted hash generated post-redaction; error returns dropped_fail_closed."
+  },
+  {
+    "id": "UAT-TC-10",
+    "title": "Tamper-Evident Audit Hash Chain & RBAC Permissions Matrix",
+    "priority": "Critical",
+    "preconditions": "audit_chain and authz modules available.",
+    "test_steps": [
+      "Create 5-entry hash chain and verify.",
+      "Tamper with entry #3 and re-verify.",
+      "Validate custom role rejects machine permissions."
+    ],
+    "test_data": "uat/test_data/pii_and_audit_samples.json",
+    "expected_result": "Valid chain passes; tampered chain fails with exact problem report; custom role validation rejects ingest/scim."
+  },
+  {
+    "id": "UAT-TC-11",
+    "title": "Configuration Secret Validation, Python SDK & Unit Economics",
+    "priority": "High",
+    "preconditions": "Settings.validate() and FinOpsContext available.",
+    "test_steps": [
+      "Test weak/placeholder key rejection and auth_disabled+DATABASE_URL rejection.",
+      "Generate SDK headers and W3C traceparent.",
+      "Compute cost per business outcome."
+    ],
+    "test_data": "uat/test_data/org_allocation_and_outcomes.json",
+    "expected_result": "Unsafe settings raise RuntimeError; SDK generates valid headers; unit costs match expected arithmetic."
+  },
+  {
+    "id": "UAT-TC-12",
+    "title": "Full Stack HTTP API, PostgreSQL RLS, OIDC/SCIM, Gateway & Web UI",
+    "priority": "Critical",
+    "preconditions": "FastAPI, Pydantic, PyJWT, Cryptography, PostgreSQL 16, Valkey, Node 22, Docker.",
+    "test_steps": [
+      "Run docker compose up -d --build.",
+      "Execute Alembic migrations and Postgres RLS tests.",
+      "Execute Edge Guard, OIDC/SCIM, Maker-Checker HTTP, and Web UI E2E tests."
+    ],
+    "test_data": "docker-compose.yml",
+    "expected_result": "All services healthy and E2E HTTP/DB/UI tests pass."
+  }
+]

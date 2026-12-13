@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=77.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm-finops-sdk"
+version = "1.0.0.dev0"
+description = "Lightweight attribution header and outcome-tracking helper for LLM FinOps"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+dependencies = ["httpx>=0.27.0"]
+
+[project.urls]
+Homepage = "https://github.com/ChaitanyaShahare/LLM-FinOps-Platform-"
+Documentation = "https://github.com/ChaitanyaShahare/LLM-FinOps-Platform-/blob/main/docs/INSTALLATION.md"
+Issues = "https://github.com/ChaitanyaShahare/LLM-FinOps-Platform-/issues"
+
+[tool.setuptools.package-data]
+llm_finops_sdk = ["py.typed"]

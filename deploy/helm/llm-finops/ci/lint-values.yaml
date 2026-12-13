@@ -1,0 +1,6 @@
+# Values used by CI to lint and render the chart.
+oidc:
+  issuer: https://idp.example.test
+  clientId: llm-finops-web
+image:
+  registry: ghcr.io/example/llm-finops

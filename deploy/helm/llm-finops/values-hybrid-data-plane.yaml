@@ -1,0 +1,13 @@
+# Hybrid: only the data plane (edge guard + Bifrost) runs here, next to the
+# applications and provider keys; it reports to a control plane elsewhere.
+controlPlane:
+  enabled: false
+migrations:
+  enabled: false
+worker:
+  enabled: false
+web:
+  enabled: false
+edgeGuard:
+  replicas: 3
+  controlPlaneUrl: https://control-plane.example.com   # REQUIRED: your control plane

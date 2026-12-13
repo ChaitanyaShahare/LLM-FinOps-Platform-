@@ -1,0 +1,9 @@
+* text=auto
+# Shell scripts run inside Linux containers (database init) and must keep LF endings.
+*.sh text eol=lf
+*.sql text eol=lf
+*.jsonl text eol=lf
+*.docx binary
+*.xlsx binary
+*.pptx binary
+*.png binary

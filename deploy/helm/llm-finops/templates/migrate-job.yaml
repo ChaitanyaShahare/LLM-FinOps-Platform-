@@ -1,0 +1,39 @@
+{{- if and .Values.controlPlane.enabled .Values.migrations.enabled }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "llmfo.fullname" . }}-migrate-{{ .Release.Revision }}
+  labels:
+    {{- include "llmfo.labels" . | nindent 4 }}
+    app.kubernetes.io/component: migrate
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "-5"
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 3
+  template:
+    metadata:
+      labels:
+        {{- include "llmfo.labels" . | nindent 8 }}
+        app.kubernetes.io/component: migrate
+    spec:
+      restartPolicy: Never
+      {{- include "llmfo.podSecurity" . | nindent 6 }}
+      containers:
+        - name: migrate
+          image: {{ include "llmfo.image" (dict "root" . "name" "control-plane") }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["python", "-m", "app.db.migrate"]
+          env:
+            {{- include "llmfo.secret" (dict "root" . "env" "DATABASE_ADMIN_URL" "key" "database-admin-url") | nindent 12 }}
+            {{- include "llmfo.secret" (dict "root" . "env" "APP_DB_PASSWORD" "key" "app-db-password") | nindent 12 }}
+            - name: APP_DB_USER
+              value: {{ .Values.migrations.appDbUser | quote }}
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - {name: tmp, emptyDir: {}}
+{{- end }}

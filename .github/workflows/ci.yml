@@ -1,0 +1,139 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    services:
+      # The store contract tests run against PostgreSQL with TimescaleDB (the
+      # continuous-aggregate path); locally they use an embedded plain PostgreSQL.
+      postgres:
+        image: timescale/timescaledb:latest-pg16
+        env:
+          POSTGRES_USER: ci_admin
+          POSTGRES_PASSWORD: ci_admin_password
+          POSTGRES_DB: llm_finops_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci_admin -d llm_finops_test"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      TEST_DATABASE_ADMIN_URL: postgresql://ci_admin:ci_admin_password@localhost:5432/llm_finops_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -c services/control-plane/constraints.txt -e "services/control-plane[dev]"
+          pip install -c services/gateway/constraints.txt -r services/gateway/requirements.txt
+      - name: Lint
+        run: ruff check .
+      - name: Format check
+        run: ruff format --check .
+      - name: Type check
+        run: mypy
+      - name: Validate the price catalogue
+        run: python -c "from app.pricing.catalogue import load_catalogue; c = load_catalogue(); print(c.version, len(c.blocks), 'blocks')"
+      - name: Unit and integration tests (PostgreSQL included)
+        run: pytest -m "not uat" --cov --cov-report=term --cov-report=xml
+      - name: UAT
+        env:
+          UAT_REPORT_DIR: build/uat
+        run: python uat/run_uat.py
+      - name: Upload UAT evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: uat-evidence
+          path: build/uat/
+      - name: Dependency audit
+        run: |
+          pip-audit -r services/gateway/constraints.txt
+          pip-audit -r services/control-plane/constraints.txt
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Type check
+        run: npm run typecheck
+      - name: Build
+        run: npm run build
+      - name: Audit
+        run: npm audit --omit=dev --audit-level=high
+
+  containers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate compose file
+        env:
+          POSTGRES_PASSWORD: ci
+          APP_DB_PASSWORD: ci
+          VALKEY_PASSWORD: ci
+          CONTROL_PLANE_API_KEY: ci
+          GATEWAY_INGEST_KEY: ci
+          TENANT_HASH_SALT: ci
+        run: docker compose config --quiet
+      - name: Build images
+        run: |
+          docker build -t llm-finops/gateway-edge services/gateway
+          docker build -t llm-finops/control-plane services/control-plane
+          docker build -t llm-finops/web apps/web
+
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "mkdocs>=1.6,<2"
+      - run: mkdocs build --strict
+
+  helm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - name: Lint and render every profile
+        run: |
+          chart=deploy/helm/llm-finops
+          helm lint "$chart" -f "$chart/ci/lint-values.yaml"
+          for profile in values-small-org.yaml values-full-vpc.yaml values-hybrid-data-plane.yaml; do
+            helm template ci "$chart" -f "$chart/ci/lint-values.yaml" -f "$chart/$profile" > /dev/null
+          done
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

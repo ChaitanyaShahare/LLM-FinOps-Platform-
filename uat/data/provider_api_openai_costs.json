@@ -1,0 +1,17 @@
+{
+  "object": "page",
+  "data": [
+    {
+      "object": "bucket",
+      "start_time": 1796515200,
+      "end_time": 1796601600,
+      "results": [
+        {
+          "object": "organization.costs.result",
+          "amount": {"value": "18.50", "currency": "usd"},
+          "line_item": "gpt-4o"
+        }
+      ]
+    }
+  ]
+}

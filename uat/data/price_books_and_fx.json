@@ -1,0 +1,110 @@
+{
+  "price_books": [
+    {
+      "price_book_id": "pb-anth-uat",
+      "version": 1,
+      "tenant_id": "org-bfsi-india",
+      "provider": "anthropic",
+      "platform": "anthropic_direct",
+      "pricing_currency": "USD",
+      "effective_from": "2026-01-01T00:00:00Z",
+      "effective_to": "2099-12-31T23:59:59Z",
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "superseded_at": "2026-03-01T00:00:00Z",
+      "status": "superseded",
+      "approved_by": "cfo@bharatfin-uat.example",
+      "rates": [
+        {"sku_id": "anth-f-in", "model": "claude-opus-5-5", "token_class": "input_uncached", "tier": "standard", "list_price": "4.00", "contracted_price": "3.52"},
+        {"sku_id": "anth-f-cr", "model": "claude-opus-5-5", "token_class": "input_cache_read", "tier": "standard", "list_price": "0.20", "contracted_price": "0.176"},
+        {"sku_id": "anth-f-cw5", "model": "claude-opus-5-5", "token_class": "input_cache_write_5m", "tier": "standard", "list_price": "5.00", "contracted_price": "4.40"},
+        {"sku_id": "anth-f-out", "model": "claude-opus-5-5", "token_class": "output", "tier": "standard", "list_price": "20.00", "contracted_price": "17.60"},
+        {"sku_id": "anth-m-in", "model": "claude-sonnet-5-5", "token_class": "input_uncached", "tier": "standard", "list_price": "2.00", "contracted_price": "1.76"},
+        {"sku_id": "anth-m-out", "model": "claude-sonnet-5-5", "token_class": "output", "tier": "standard", "list_price": "10.00", "contracted_price": "8.80"}
+      ]
+    },
+    {
+      "price_book_id": "pb-anth-uat",
+      "version": 2,
+      "tenant_id": "org-bfsi-india",
+      "provider": "anthropic",
+      "platform": "anthropic_direct",
+      "pricing_currency": "USD",
+      "effective_from": "2026-01-01T00:00:00Z",
+      "effective_to": "2099-12-31T23:59:59Z",
+      "recorded_at": "2026-03-01T00:00:00Z",
+      "superseded_at": null,
+      "status": "approved",
+      "approved_by": "cfo@bharatfin-uat.example",
+      "rates": [
+        {"sku_id": "anth-f-in", "model": "claude-opus-5-5", "token_class": "input_uncached", "tier": "standard", "list_price": "4.00", "contracted_price": "3.20"},
+        {"sku_id": "anth-f-cr", "model": "claude-opus-5-5", "token_class": "input_cache_read", "tier": "standard", "list_price": "0.20", "contracted_price": "0.16"},
+        {"sku_id": "anth-f-cw5", "model": "claude-opus-5-5", "token_class": "input_cache_write_5m", "tier": "standard", "list_price": "5.00", "contracted_price": "4.00"},
+        {"sku_id": "anth-f-out", "model": "claude-opus-5-5", "token_class": "output", "tier": "standard", "list_price": "20.00", "contracted_price": "16.00"},
+        {"sku_id": "anth-m-in", "model": "claude-sonnet-5-5", "token_class": "input_uncached", "tier": "standard", "list_price": "2.00", "contracted_price": "1.60"},
+        {"sku_id": "anth-m-out", "model": "claude-sonnet-5-5", "token_class": "output", "tier": "standard", "list_price": "10.00", "contracted_price": "8.00"}
+      ]
+    },
+    {
+      "price_book_id": "pb-openai-uat",
+      "version": 1,
+      "tenant_id": "org-bfsi-india",
+      "provider": "openai",
+      "platform": "openai_direct",
+      "pricing_currency": "USD",
+      "effective_from": "2026-01-01T00:00:00Z",
+      "effective_to": "2099-12-31T23:59:59Z",
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "superseded_at": null,
+      "status": "approved",
+      "approved_by": "cfo@bharatfin-uat.example",
+      "rates": [
+        {"sku_id": "oa-4o-in", "model": "gpt-4o", "token_class": "input_uncached", "tier": "standard", "list_price": "2.50", "contracted_price": "2.25"},
+        {"sku_id": "oa-4o-cr", "model": "gpt-4o", "token_class": "input_cache_read", "tier": "standard", "list_price": "1.25", "contracted_price": "1.125"},
+        {"sku_id": "oa-4o-out", "model": "gpt-4o", "token_class": "output", "tier": "standard", "list_price": "10.00", "contracted_price": "9.00"}
+      ]
+    },
+    {
+      "price_book_id": "pb-vertex-uat",
+      "version": 1,
+      "tenant_id": "org-bfsi-india",
+      "provider": "google",
+      "platform": "vertex_ai",
+      "pricing_currency": "USD",
+      "effective_from": "2026-01-01T00:00:00Z",
+      "effective_to": "2099-12-31T23:59:59Z",
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "superseded_at": null,
+      "status": "approved",
+      "approved_by": "cfo@bharatfin-uat.example",
+      "rates": [
+        {"sku_id": "vx-gem-in", "model": "gemini-2.5-pro", "token_class": "input_uncached", "tier": "standard", "list_price": "1.25", "contracted_price": "1.125"},
+        {"sku_id": "vx-gem-cr", "model": "gemini-2.5-pro", "token_class": "input_cache_read", "tier": "standard", "list_price": "0.31", "contracted_price": "0.279"},
+        {"sku_id": "vx-gem-out", "model": "gemini-2.5-pro", "token_class": "output", "tier": "standard", "list_price": "10.00", "contracted_price": "9.00"}
+      ]
+    },
+    {
+      "price_book_id": "pb-bedrock-uat",
+      "version": 1,
+      "tenant_id": "org-bfsi-india",
+      "provider": "anthropic",
+      "platform": "aws_bedrock",
+      "pricing_currency": "USD",
+      "effective_from": "2026-01-01T00:00:00Z",
+      "effective_to": "2099-12-31T23:59:59Z",
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "superseded_at": null,
+      "status": "approved",
+      "approved_by": "cfo@bharatfin-uat.example",
+      "rates": [
+        {"sku_id": "br-son-in", "model": "claude-sonnet-5-5", "token_class": "input_uncached", "tier": "standard", "list_price": "3.00", "contracted_price": "2.70"},
+        {"sku_id": "br-son-cr", "model": "claude-sonnet-5-5", "token_class": "input_cache_read", "tier": "standard", "list_price": "0.30", "contracted_price": "0.27"},
+        {"sku_id": "br-son-cw5", "model": "claude-sonnet-5-5", "token_class": "input_cache_write_5m", "tier": "standard", "list_price": "3.75", "contracted_price": "3.375"},
+        {"sku_id": "br-son-out", "model": "claude-sonnet-5-5", "token_class": "output", "tier": "standard", "list_price": "15.00", "contracted_price": "13.50"}
+      ]
+    }
+  ],
+  "fx_rates": [
+    {"fx_rate_id": "fx-usd-inr-daily", "rate_date": "2026-01-01", "from_currency": "USD", "to_currency": "INR", "rate_type": "daily", "rate": "84.50"},
+    {"fx_rate_id": "fx-usd-eur-daily", "rate_date": "2026-01-01", "from_currency": "USD", "to_currency": "EUR", "rate_type": "daily", "rate": "0.92"}
+  ]
+}

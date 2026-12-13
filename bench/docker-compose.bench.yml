@@ -1,0 +1,24 @@
+# Benchmark overlay: replaces Bifrost with a mock upstream that answers at once, so
+# the measured latency is the edge guard's. Use with the main compose file:
+#   docker compose -f docker-compose.yml -f bench/docker-compose.bench.yml up -d --build
+services:
+  mock-upstream:
+    image: python:3.12-slim
+    container_name: llm-finops-mock-upstream
+    working_dir: /bench
+    command: ["sh", "-c", "pip install -q fastapi==0.166.0 uvicorn==0.56.0 && exec uvicorn mock_upstream:app --host 0.0.0.0 --port 8099"]
+    volumes:
+      - ./bench/mock_upstream.py:/bench/mock_upstream.py:ro
+    ports:
+      - "8099:8099"
+
+  gateway-edge-guard:
+    environment:
+      UPSTREAM_GATEWAY_URL: http://mock-upstream:8099
+      CREDENTIALS_SOURCE: file
+      VIRTUAL_KEYS_FILE: /bench/bench_keys.json
+    volumes:
+      - ./bench/bench_keys.json:/bench/bench_keys.json:ro
+    depends_on:
+      mock-upstream:
+        condition: service_started

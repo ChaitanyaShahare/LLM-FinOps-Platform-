@@ -1,0 +1,18 @@
+Enterprise LLM Token Optimisation Platform
+Copyright 2026 The project contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This repository references, but does not include, the following third-party software.
+Each is pulled at build or run time under its own licence, which you must review:
+
+- Bifrost LLM gateway (container image maximhq/bifrost)
+- TimescaleDB (container image timescale/timescaledb). Note: the default image
+  includes features under the Timescale License (TSL), not Apache 2.0. Continuous
+  aggregates, used by this project, are TSL features.
+- PostgreSQL (PostgreSQL License)
+- Valkey (BSD 3-Clause)
+- Python packages listed in services/*/constraints.txt and services/control-plane/pyproject.toml
+- JavaScript packages listed in apps/web/package.json
+
+The FOCUS specification is published by the FinOps Foundation.

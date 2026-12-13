@@ -1,0 +1,271 @@
+# Small-org self-hosted stack. Copy .env.example to .env and fill in every value
+# marked REQUIRED before running `docker compose up -d`; Compose refuses to start
+# while a required secret is unset.
+#
+# Only the edge proxy (8081), the control-plane API (8090) and the web UI (3000)
+# are published on the host. PostgreSQL, Valkey and Bifrost are reachable only on
+# the internal Compose network, so clients cannot bypass the edge guard.
+#
+# Image tags are overridable. Pin them to digests (image@sha256:...) for
+# production; see docs in README.md ("Pinning images").
+
+x-app-defaults: &app-defaults
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+
+services:
+  timescaledb:
+    <<: *app-defaults
+    image: ${TIMESCALEDB_IMAGE:-timescale/timescaledb:latest-pg16}
+    container_name: llm-finops-db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-llm_finops}
+      POSTGRES_USER: ${POSTGRES_USER:-finops_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - timescaledb_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-finops_admin} -d ${POSTGRES_DB:-llm_finops}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 2g
+
+  redis:
+    <<: *app-defaults
+    image: ${VALKEY_IMAGE:-valkey/valkey:8-alpine}
+    container_name: llm-finops-redis
+    command: ["sh", "-c", "exec valkey-server --appendonly yes --requirepass \"$$VALKEY_PASSWORD\""]
+    environment:
+      VALKEY_PASSWORD: ${VALKEY_PASSWORD:?set VALKEY_PASSWORD in .env}
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "valkey-cli -a \"$$VALKEY_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512m
+
+  bifrost-gateway:
+    <<: *app-defaults
+    image: ${BIFROST_IMAGE:-maximhq/bifrost:latest}
+    container_name: llm-finops-bifrost
+    # Not published on the host: every client call must go through the edge guard.
+    expose:
+      - "8080"
+    volumes:
+      - ./services/gateway/bifrost/config.json:/app/data/config.json:ro
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AZURE_OPENAI_API_KEY: ${AZURE_OPENAI_API_KEY:-}
+      AZURE_OPENAI_ENDPOINT: ${AZURE_OPENAI_ENDPOINT:-}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_REGION: ${AWS_REGION:-ap-south-1}
+      VLLM_BASE_URL: ${VLLM_BASE_URL:-}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://control-plane:8090/v1/otel
+    depends_on:
+      redis:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 1g
+
+  gateway-edge-guard:
+    <<: *app-defaults
+    build:
+      context: ./services/gateway
+      dockerfile: Dockerfile
+    container_name: llm-finops-edge-guard
+    ports:
+      - "${EDGE_PROXY_PORT:-8081}:8081"
+    environment:
+      UPSTREAM_GATEWAY_URL: http://bifrost-gateway:8080
+      CONTROL_PLANE_URL: http://control-plane:8090
+      # The gateway's own key (role "ingest"): it can send usage, nothing else.
+      CONTROL_PLANE_API_KEY: ${GATEWAY_INGEST_KEY:?set GATEWAY_INGEST_KEY in .env}
+      # Serving several tenants: one ingest key per tenant, comma-separated (overrides the above)
+      CONTROL_PLANE_API_KEYS: ${GATEWAY_INGEST_KEYS:-}
+      TENANT_HASH_SALT: ${TENANT_HASH_SALT:?set TENANT_HASH_SALT in .env}
+      # Credentials and budgets come from the control plane (refreshed every 30 s;
+      # the last good copy is kept in the spool volume). Set CREDENTIALS_SOURCE=file
+      # and VIRTUAL_KEYS_FILE to use a static file instead.
+      CREDENTIALS_SOURCE: ${CREDENTIALS_SOURCE:-control_plane}
+      VIRTUAL_KEYS_FILE: ${VIRTUAL_KEYS_FILE:-/app/edge_plugin/demo_virtual_keys.json}
+      VALKEY_URL: redis://:${VALKEY_PASSWORD:?set VALKEY_PASSWORD in .env}@redis:6379/0
+      # Where each provider processes calls, for the residency check, e.g.
+      # "bedrock=ap-south-1,azure=centralindia,anthropic=us-east-1"
+      PROVIDER_REGIONS: ${PROVIDER_REGIONS:-}
+      # Without PROVIDER_REGIONS, residency fails closed unless the client's header is trusted
+      TRUST_CLIENT_REGION: ${TRUST_CLIENT_REGION:-false}
+      BUDGET_FAIL_MODE: ${BUDGET_FAIL_MODE:-open}
+      MAX_REQUEST_BYTES: ${MAX_REQUEST_BYTES:-20971520}
+      ATTRIBUTION_GRACE_UNTIL: ${ATTRIBUTION_GRACE_UNTIL:-}
+      BUFFER_DIR: /var/spool/llm-finops
+    volumes:
+      - gateway_spool:/var/spool/llm-finops
+    depends_on:
+      bifrost-gateway:
+        condition: service_started
+      redis:
+        condition: service_healthy
+      control-plane:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: 512m
+
+  # One-shot: applies database migrations with the admin connection and creates or
+  # updates the non-superuser application role. The control plane waits for it.
+  migrate:
+    image: llm-finops-control-plane:local
+    build:
+      context: ./services/control-plane
+      dockerfile: Dockerfile
+    container_name: llm-finops-migrate
+    restart: "no"
+    security_opt:
+      - no-new-privileges:true
+    command: ["python", "-m", "app.db.migrate"]
+    environment:
+      DATABASE_ADMIN_URL: postgresql://${POSTGRES_USER:-finops_admin}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@timescaledb:5432/${POSTGRES_DB:-llm_finops}
+      APP_DB_USER: ${APP_DB_USER:-finops_app}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+
+  control-plane:
+    <<: *app-defaults
+    image: llm-finops-control-plane:local
+    build:
+      context: ./services/control-plane
+      dockerfile: Dockerfile
+    container_name: llm-finops-control-plane
+    ports:
+      - "${CONTROL_PLANE_PORT:-8090}:8090"
+    environment:
+      # Connects as the non-superuser app role, so row-level security applies.
+      DATABASE_URL: postgresql://${APP_DB_USER:-finops_app}:${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}@timescaledb:5432/${POSTGRES_DB:-llm_finops}
+      VALKEY_URL: redis://:${VALKEY_PASSWORD:?set VALKEY_PASSWORD in .env}@redis:6379/0
+      # Bootstrap credentials, registered (as SHA-256 digests) on first start.
+      CONTROL_PLANE_API_KEY: ${CONTROL_PLANE_API_KEY:?set CONTROL_PLANE_API_KEY in .env}
+      GATEWAY_INGEST_KEY: ${GATEWAY_INGEST_KEY:?set GATEWAY_INGEST_KEY in .env}
+      PLATFORM_ADMIN_KEY: ${PLATFORM_ADMIN_KEY:-}
+      TENANT_KEY_PROVIDER: ${TENANT_KEY_PROVIDER:-}
+      LOCAL_MASTER_KEY: ${LOCAL_MASTER_KEY:-}
+      VAULT_ADDR: ${VAULT_ADDR:-}
+      VAULT_TOKEN: ${VAULT_TOKEN:-}
+      DEFAULT_TENANT_ID: ${DEFAULT_TENANT_ID:-org-default}
+      DEFAULT_TENANT_NAME: ${DEFAULT_TENANT_NAME:-Default organisation}
+      REPORTING_CURRENCY: ${REPORTING_CURRENCY:-USD}
+      CORS_ALLOW_ORIGINS: ${CORS_ALLOW_ORIGINS:-http://localhost:3000}
+      OIDC_ISSUER: ${OIDC_ISSUER:-}
+      # The UI forwards ID tokens, whose audience is the UI's client ID.
+      OIDC_AUDIENCE: ${OIDC_CLIENT_ID:-llm-finops}
+      OIDC_ROLE_CLAIM: ${OIDC_ROLE_CLAIM:-groups}
+      OIDC_ROLE_MAP: ${OIDC_ROLE_MAP:-}
+      OIDC_DEFAULT_ROLE: ${OIDC_DEFAULT_ROLE:-}
+      OIDC_PRIVATE_HOSTS: ${OIDC_PRIVATE_HOSTS:-}
+      PARQUET_ARCHIVE_DIR: /var/lib/llm-finops/raw-parquet
+    volumes:
+      - raw_parquet:/var/lib/llm-finops/raw-parquet
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: 1g
+
+  # Scheduled jobs for every active tenant: provider cost pulls with daily
+  # reconciliation, and the savings detectors. A tenant's connectors come from its
+  # encrypted connector secrets; the default tenant can also use the variables below.
+  worker:
+    <<: *app-defaults
+    image: llm-finops-control-plane:local
+    container_name: llm-finops-worker
+    command: ["python", "-m", "app.worker"]
+    environment:
+      DATABASE_URL: postgresql://${APP_DB_USER:-finops_app}:${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}@timescaledb:5432/${POSTGRES_DB:-llm_finops}
+      DEFAULT_TENANT_ID: ${DEFAULT_TENANT_ID:-org-default}
+      DEFAULT_TENANT_NAME: ${DEFAULT_TENANT_NAME:-Default organisation}
+      REPORTING_CURRENCY: ${REPORTING_CURRENCY:-USD}
+      ANTHROPIC_ADMIN_KEY: ${ANTHROPIC_ADMIN_KEY:-}
+      ANTHROPIC_COST_ACCOUNT_ID: ${ANTHROPIC_COST_ACCOUNT_ID:-}
+      OPENAI_ADMIN_KEY: ${OPENAI_ADMIN_KEY:-}
+      OPENAI_COST_ACCOUNT_ID: ${OPENAI_COST_ACCOUNT_ID:-}
+      TENANT_KEY_PROVIDER: ${TENANT_KEY_PROVIDER:-}
+      LOCAL_MASTER_KEY: ${LOCAL_MASTER_KEY:-}
+      VAULT_ADDR: ${VAULT_ADDR:-}
+      VAULT_TOKEN: ${VAULT_TOKEN:-}
+    healthcheck:
+      disable: true
+    depends_on:
+      control-plane:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512m
+
+  web-ui:
+    <<: *app-defaults
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+    container_name: llm-finops-web
+    ports:
+      - "${WEB_UI_PORT:-3000}:3000"
+    environment:
+      # People sign in with OpenID Connect; the UI presents their ID token to the
+      # control plane server-side, so no credential reaches browser JavaScript.
+      CONTROL_PLANE_INTERNAL_URL: http://control-plane:8090
+      OIDC_ISSUER: ${OIDC_ISSUER:-}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
+      SESSION_SECRET: ${SESSION_SECRET:-}
+      SESSION_MAX_HOURS: ${SESSION_MAX_HOURS:-12}
+      OIDC_SCOPES: ${OIDC_SCOPES:-openid email profile}
+      # Organisations' own sign-in providers: hosts allowed although private, and endpoint
+      # hosts allowed besides the issuer's own (vetted again by the web UI at sign-in)
+      OIDC_PRIVATE_HOSTS: ${OIDC_PRIVATE_HOSTS:-}
+      OIDC_ENDPOINT_HOSTS: ${OIDC_ENDPOINT_HOSTS:-oauth2.googleapis.com,www.googleapis.com,openidconnect.googleapis.com}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:3000}
+      # Local evaluation without an identity provider: every visitor acts with
+      # UI_API_KEY (create a viewer or finance key). Never enable on a shared network.
+      UI_ALLOW_ANONYMOUS: ${UI_ALLOW_ANONYMOUS:-false}
+      UI_API_KEY: ${UI_API_KEY:-}
+    depends_on:
+      control-plane:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: 512m
+
+volumes:
+  timescaledb_data:
+  redis_data:
+  gateway_spool:
+  raw_parquet:

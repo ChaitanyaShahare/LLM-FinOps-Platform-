@@ -1,0 +1,49 @@
+# Configuration as code for one tenant. Apply with:
+#   docker compose run --rm control-plane llm-finops apply-config /config/tenant.yaml
+# Sections are optional. Items are created or updated by id; allocation_rules is
+# replaced as a whole set. Changes are recorded in the audit log.
+
+applications:
+  - app_id: support-assistant
+    name: Customer support assistant
+    owner_node_id: team-ai-support      # who pays (chargeback owner)
+  - app_id: kyc-extractor
+    name: KYC document extraction
+    owner_node_id: team-credit-ai
+
+use_cases:
+  - use_case_id: uc-support-ticket
+    app_id: support-assistant
+    unit_of_work: ticket
+  - use_case_id: uc-nightly-kyc
+    app_id: kyc-extractor
+    unit_of_work: file
+    batch_eligible: true                # may move to the provider's batch API
+
+provider_accounts:
+  - provider_account_id: pa-anthropic-main
+    provider: anthropic
+    platform: anthropic_direct
+    default: true                       # usage for this provider is billed here
+  - provider_account_id: pa-openai-main
+    provider: openai
+    platform: openai_direct
+    default: true
+
+budgets:
+  - budget_id: b-tenant
+    scope_type: tenant
+    owner: cfo@example.com
+    amount: 7500                        # per month, in the reporting currency
+    enforcement_mode: notify            # notify | throttle | block
+  - budget_id: b-support
+    scope_type: application
+    scope_id: support-assistant
+    owner: support-lead@example.com
+    amount: 2000
+    enforcement_mode: block
+
+# Shared spend that cannot be attributed directly (weights per key sum to 1).
+allocation_rules:
+  - {rule_type: pct_split, match_key: "openai:azure_openai", org_node_id: team-ai-support, weight: "0.6"}
+  - {rule_type: pct_split, match_key: "openai:azure_openai", org_node_id: team-credit-ai, weight: "0.4"}

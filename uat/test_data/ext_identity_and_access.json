@@ -1,0 +1,61 @@
+{
+  "_comment": "Synthetic identity data for UAT-17, UAT-18 and UAT-22. All names, e-mail addresses, issuers and IDs are fictional (example.test is reserved by RFC 2606). Nothing here is a real person or credential.",
+  "tenant": {
+    "tenant_id": "bank-delta",
+    "name": "Delta Co-operative Bank (UAT Synthetic)",
+    "reporting_currency": "USD",
+    "home_region": "ap-south-1",
+    "allowed_regions": ["ap-south-1", "global"]
+  },
+  "identity_provider": {
+    "issuer": "https://login.bank-delta.example.test",
+    "client_id": "delta-finops-ui",
+    "role_map": {
+      "GRP-FINOPS-ADMINS": "admin",
+      "GRP-FINANCE": "finance",
+      "GRP-INTERNAL-AUDIT": "auditor",
+      "GRP-ALL-STAFF": "viewer"
+    }
+  },
+  "scim_users": [
+    {
+      "userName": "meera.iyer@bank-delta.example.test",
+      "externalId": "entra-oid-0001",
+      "name": {"givenName": "Meera", "familyName": "Iyer"},
+      "emails": [{"value": "meera.iyer@bank-delta.example.test", "primary": true}],
+      "active": true,
+      "groups": ["GRP-FINANCE"]
+    },
+    {
+      "userName": "rohan.kulkarni@bank-delta.example.test",
+      "externalId": "entra-oid-0002",
+      "name": {"givenName": "Rohan", "familyName": "Kulkarni"},
+      "emails": [{"value": "rohan.kulkarni@bank-delta.example.test", "primary": true}],
+      "active": true,
+      "groups": ["GRP-INTERNAL-AUDIT"]
+    },
+    {
+      "userName": "leaver.one@bank-delta.example.test",
+      "externalId": "entra-oid-0003",
+      "name": {"givenName": "Leaver", "familyName": "One"},
+      "emails": [{"value": "leaver.one@bank-delta.example.test", "primary": true}],
+      "active": true,
+      "groups": ["GRP-FINANCE"]
+    }
+  ],
+  "unprovisioned_user": {"sub": "entra-oid-9999", "email": "contractor.x@bank-delta.example.test"},
+  "custom_roles": {
+    "key-officer": {"permissions": ["keys:manage"], "description": "Issues and revokes service API keys only"},
+    "cost-analyst": {"permissions": ["read", "invoice:upload"], "description": "Reads reports and uploads invoices"},
+    "bad-machine-role": {"permissions": ["read", "ingest"], "description": "Must be refused: machine permission"},
+    "bad-unknown-perm": {"permissions": ["read", "teleport"], "description": "Must be refused: unknown permission"}
+  },
+  "settings_change": {"require_approval": false},
+  "ssrf_issuers": [
+    {"url": "http://login.bank-delta.example.test", "why": "plain http"},
+    {"url": "https://169.254.169.254", "why": "cloud metadata IP literal"},
+    {"url": "https://127.0.0.1:8443", "why": "loopback IP literal"},
+    {"url": "https://idp.internal.bank-delta.example.test", "why": "hostname resolving to RFC 1918 10.20.30.40", "resolves_to": "10.20.30.40"},
+    {"url": "https://admin:secret@login.bank-delta.example.test", "why": "credentials in URL"}
+  ]
+}

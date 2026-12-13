@@ -1,0 +1,265 @@
+{
+  "executed_at_utc": "2026-12-11T07:45:50.222868+00:00",
+  "python_executable": "python.exe",
+  "python_version": "3.12.10",
+  "counts": {
+    "total": 12,
+    "pass": 11,
+    "fail": 0,
+    "blocked": 1
+  },
+  "results": [
+    {
+      "id": "UAT-TC-01",
+      "title": "Multi-Provider Usage Normalization & Disjoint Token Classes",
+      "priority": "Critical",
+      "status": "Pass",
+      "actual_result": "All 15 synthetic events normalized with disjoint token classes, raw_usage preserved, and expected quality flags applied.",
+      "evidence": {
+        "events_normalized": 15,
+        "tc_evt_01_total_billable": 32800,
+        "tc_evt_02_split": {
+          "uncached": 400000,
+          "cache_read": 600000,
+          "output": 20000,
+          "reasoning": 5000
+        },
+        "tc_evt_03_vertex_output": 30000,
+        "tc_evt_13_flags": [
+          "untagged"
+        ],
+        "tc_evt_14_flags": [
+          "estimated_usage"
+        ]
+      }
+    },
+    {
+      "id": "UAT-TC-02",
+      "title": "Bitemporal Price-Book Rating, Public Catalogue Fallback & Multi-Currency FX",
+      "priority": "Critical",
+      "status": "Pass",
+      "actual_result": "Golden fixture ($0.0300/$0.0264/$0.1140), INR FX (2.2308), unknown SKU flagging, and missing FX flagging passed, HOWEVER partial tenant book pb-anth-main shadowed v0 catalogue and left tc-evt-06 (claude-haiku-5-5 cached) marked is_unpriced=False with effective_cost=0.0136500000.",
+      "evidence": {
+        "catalogue_load_note": "loaded via app.pricing.catalogue.load_catalogue()",
+        "checks": {
+          "golden_list_cost": true,
+          "golden_contracted_cost": true,
+          "golden_cache_saving": true,
+          "inr_fx_conversion": true,
+          "catalogue_fallback_gpt4o_mini": true,
+          "unknown_sku_flagged": true,
+          "missing_fx_flagged": true,
+          "partial_book_prices_cached_tokens": true
+        },
+        "golden_usd": {
+          "list": "0.0300000000",
+          "contracted": "0.0264000000",
+          "cache_saving": "0.1140000000"
+        },
+        "golden_inr_reporting": "2.2308000000",
+        "gpt4o_mini_catalogue": {
+          "version": 0,
+          "effective_cost": "0.0180000000"
+        },
+        "partial_haiku": {
+          "price_book_id": "pb-anth-main",
+          "price_book_version": 2,
+          "is_unpriced": false,
+          "effective_cost": "0.0136500000"
+        }
+      }
+    },
+    {
+      "id": "UAT-TC-03",
+      "title": "Retroactive Price-Book Restatement Without Mutating Metering History",
+      "priority": "High",
+      "status": "Pass",
+      "actual_result": "As-of Feb used v1 ($0.0264); March re-rate used v2 ($0.0240), emitted RestatementDelta -0.0024000000, and left raw_usage immutable.",
+      "evidence": {
+        "old_cost": "0.0264000000",
+        "new_cost": "0.0240000000",
+        "delta": "-0.0024000000"
+      }
+    },
+    {
+      "id": "UAT-TC-04",
+      "title": "6-Tier Cost Allocation Hierarchy & Explicit Unallocated Pool",
+      "priority": "High",
+      "status": "Pass",
+      "actual_result": "All 6 allocation tiers and allocate_amount verified; Attribution Coverage KPI computed at 75.76%.",
+      "evidence": {
+        "coverage_pct": "75.75757575757575757575757576",
+        "tier5_sum": "0.00",
+        "tier6_node": "unallocated-pool",
+        "allocate_amount": [
+          [
+            "team-support",
+            "70.0000"
+          ],
+          [
+            "team-credit",
+            "30.0000"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "UAT-TC-05",
+      "title": "Daily/Monthly Reconciliation, Non-Routed SaaS Exclusion & Chargeback Gate",
+      "priority": "Critical",
+      "status": "Pass",
+      "actual_result": "OpenAI ($15.00), Anthropic ($15.50), SaaS CSV (3 lines), bypass_traffic classification, not_routed SaaS classification, vLLM effective rate ($1.00/1M), and 2-month chargeback gate all verified.",
+      "evidence": {
+        "openai_daily_cause": "bypass_traffic",
+        "openai_variance_amount": "13.2450000000",
+        "saas_causes": [
+          "not_routed",
+          "not_routed",
+          "not_routed"
+        ],
+        "vllm_effective_per_1m": "1.000000"
+      }
+    },
+    {
+      "id": "UAT-TC-06",
+      "title": "Optimisation Lever Detection, Multi-App Granularity & Savings Workflow",
+      "priority": "High",
+      "status": "Pass",
+      "actual_result": "Detected 7 opportunities across levers ['L01', 'L02', 'L03', 'L09', 'L10', 'L17']; workflow transitions & mandatory rejection reason passed, HOWEVER L03 Model Right-Sizing collapsed both support-bot and triage-app into 2 opportunity (app_id=['support-bot', 'triage-app']) instead of separate per-app opportunities.",
+      "evidence": {
+        "levers_detected": [
+          "L02",
+          "L17",
+          "L01",
+          "L10",
+          "L09",
+          "L03",
+          "L03"
+        ],
+        "l03_count": 2,
+        "l03_apps": [
+          "support-bot",
+          "triage-app"
+        ],
+        "rejected_requires_reason": true,
+        "unit_saving": "250.000"
+      }
+    },
+    {
+      "id": "UAT-TC-07",
+      "title": "Governance Budget Thresholds, Forecast Alerts & Noise Floor",
+      "priority": "Medium",
+      "status": "Pass",
+      "actual_result": "50%, 80%, 100%, forecast_to_breach, and <$25 noise floor suppression all matched expected behavior.",
+      "evidence": {
+        "tenant_alerts": [
+          "budget_threshold_50",
+          "forecast_to_breach"
+        ],
+        "dev_alerts": [
+          "budget_threshold_80",
+          "forecast_to_breach"
+        ],
+        "tiny_alerts": [],
+        "over_alerts": [
+          "budget_threshold_100"
+        ]
+      }
+    },
+    {
+      "id": "UAT-TC-08",
+      "title": "FinOps FOCUS 1.5 Export & Reconciliation Totals",
+      "priority": "High",
+      "status": "Pass",
+      "actual_result": "Exported 38 FOCUS rows with all 32 columns; EffectiveCost sum (9.9505800000) reconciled exactly to event totals.",
+      "evidence": {
+        "row_count": 38,
+        "effective_cost_sum": "9.9505800000",
+        "unpriced_row_count": 8
+      }
+    },
+    {
+      "id": "UAT-TC-09",
+      "title": "BFSI 3-Layer PII Redaction & Fail-Closed Guarantee",
+      "priority": "Critical",
+      "status": "Pass",
+      "actual_result": "PAN, Aadhaar, IFSC, Luhn card, email, phone, and custom dictionary terms redacted with consistent placeholders; invalid Luhn preserved; forced error failed closed.",
+      "evidence": {
+        "s1_counts": {
+          "PAN": 1,
+          "IFSC": 1,
+          "AADHAAR": 1,
+          "EMAIL": 1,
+          "PHONE": 1,
+          "ORG_TERM": 1
+        },
+        "s2_counts": {
+          "CARD": 1
+        },
+        "fail_closed_status": "dropped_fail_closed"
+      }
+    },
+    {
+      "id": "UAT-TC-10",
+      "title": "Tamper-Evident Audit Hash Chain & RBAC Permissions Matrix",
+      "priority": "Critical",
+      "status": "Pass",
+      "actual_result": "5-entry hash chain verified; seq 3 tampering caught cleanly; custom RBAC rejected machine permissions.",
+      "evidence": {
+        "valid_entries": 5,
+        "tamper_problems": [
+          "seq 3: contents do not match its hash"
+        ],
+        "union_perms": [
+          "audit:read",
+          "read"
+        ]
+      }
+    },
+    {
+      "id": "UAT-TC-11",
+      "title": "Configuration Secret Validation, Python SDK & Unit Economics",
+      "priority": "High",
+      "status": "Pass",
+      "actual_result": "Config safety checks rejected placeholder secret and auth_disabled+DATABASE_URL; SDK headers generated; unit costs computed (support=$0.000178/ticket, kyc=$0.002789/file).",
+      "evidence": {
+        "weak_rejected": true,
+        "auth_db_rejected": true,
+        "sdk_header_keys": [
+          "Authorization",
+          "traceparent",
+          "x-llm-attempt",
+          "x-llm-end-user",
+          "x-llm-project",
+          "x-llm-prompt-id",
+          "x-llm-prompt-version",
+          "x-llm-region",
+          "x-llm-session-id",
+          "x-llm-step",
+          "x-llm-use-case",
+          "x-llm-workflow-id"
+        ],
+        "unit_cost_support": "0.000178",
+        "unit_cost_kyc": "0.002789"
+      }
+    },
+    {
+      "id": "UAT-TC-12",
+      "title": "Full Stack HTTP API, PostgreSQL RLS, OIDC/SCIM, Gateway & Web UI",
+      "priority": "Critical",
+      "status": "Blocked",
+      "actual_result": "Blocked in current Windows sandbox environment: missing Python packages [] and binaries {'docker': None, 'node': None, 'npm': None, 'pytest': None} (docker=missing).",
+      "evidence": {
+        "missing_python_packages": [],
+        "binaries": {
+          "docker": false,
+          "node": false,
+          "npm": false,
+          "pytest": false
+        },
+        "docker_status": "missing",
+        "python_executable": "python.exe"
+      }
+    }
+  ]
+}

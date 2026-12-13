@@ -1,0 +1,39 @@
+{
+  "_comment": "Demo credentials only. Keys are stored as SHA-256 digests of the raw virtual key. Raw demo keys: vk-demo-support-prod, vk-demo-agent-dev. Replace this file (VIRTUAL_KEYS_FILE) before any real use.",
+  "keys": [
+    {
+      "key_sha256": "66351a965e3846876741de804a14ebfca1e5e61b460727afc70a43454c4b7ce3",
+      "credential_id": "cred-support-prod",
+      "tenant_id": "org-default",
+      "app_id": "support-assistant",
+      "environment": "prod",
+      "status": "active",
+      "default_use_case_id": "uc-support-ticket",
+      "default_project_id": "retail-support",
+      "allowed_models": ["claude-opus-5-5", "claude-sonnet-5-5", "gpt-4o", "gpt-4o-mini"],
+      "home_region": "ap-south-1",
+      "allowed_regions": ["ap-south-1", "us-east-1", "global"],
+      "grace_period_active": true,
+      "failure_policy": "fail_over",
+      "spend_limit_usd": 5000.0,
+      "current_spend_usd": 2520.0
+    },
+    {
+      "key_sha256": "6f54a2770608cd289dec34df9b8d396d2e9f2427beca4f29f8cfd884bdadd3ec",
+      "credential_id": "cred-agent-dev",
+      "tenant_id": "org-default",
+      "app_id": "agent-copilot",
+      "environment": "dev",
+      "status": "active",
+      "default_use_case_id": "uc-credit-memo",
+      "default_project_id": "credit-ops",
+      "allowed_models": ["claude-haiku-5-5", "gpt-4o-mini"],
+      "home_region": "ap-south-1",
+      "allowed_regions": ["ap-south-1", "global"],
+      "grace_period_active": false,
+      "failure_policy": "fail_closed",
+      "spend_limit_usd": 400.0,
+      "current_spend_usd": 392.0
+    }
+  ]
+}

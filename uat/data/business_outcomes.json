@@ -1,0 +1,5 @@
+{
+  "uc-support-ticket": {"unit_of_work": "ticket_resolved", "units_completed": 14500},
+  "uc-nightly-kyc-extract": {"unit_of_work": "kyc_file_reviewed", "units_completed": 3200},
+  "uc-ticket-triage": {"unit_of_work": "ticket_classified", "units_completed": 42000}
+}
